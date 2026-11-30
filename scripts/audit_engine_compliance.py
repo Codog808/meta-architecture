@@ -101,6 +101,7 @@ def main() -> int:
         help="Comma-separated forbidden jargon/filler words in .txt, .md (excluding CHANGELOG.md), and strategic reports",
     )
     ap.add_argument("--require-compartment-arch", action="store_true", help="Require at least one sub-compartment ARCHITECTURE.txt")
+    ap.add_argument("--require-route-tests", action="store_true", help="Require tests/<compartment>/**/test_*.py to declare Engine > Compartment [> Sub-Compartment] routes and Input -> Output contracts")
     ap.add_argument("--strategic-report", type=pathlib.Path, default=None, help="Optional strategic report path to verify (1 sentence, <=27 words)")
     args = ap.parse_args()
 
@@ -183,7 +184,54 @@ def main() -> int:
                 if bleed_rx.search(line):
                     errors.append(f"{rel}:{idx} forbidden domain bleed: {line.strip()}")
 
-    # 4. Optional Strategic Report check (1 sentence, <= 27 words per section, zero slop)
+    # 4. Optional Route-Indexed Compartment Input -> Output Test check
+    if args.require_route_tests:
+        tests_root = root / "tests"
+        if not tests_root.exists():
+            errors.append(f"{root.name}: missing tests/ directory for --require-route-tests")
+        else:
+            comp_dirs = [
+                d for d in sorted(tests_root.iterdir())
+                if d.is_dir() and d.name not in ("__pycache__", "fixtures", "helpers") and not d.name.startswith(".")
+            ]
+            stray_root_tests = sorted(tests_root.glob("test_*.py"))
+            for stf in stray_root_tests:
+                errors.append(f"{stf.relative_to(root)}: test file must live inside tests/<compartment>/ (or tests/<compartment>/<sub_compartment>/)")
+            if not comp_dirs:
+                errors.append(f"{root.name}: tests/ must contain compartment subdirectories (tests/<compartment>/)")
+            route_rx = re.compile(r"[A-Za-z0-9_ ]+\s*>\s*[A-Za-z0-9_ /-]+")
+            in_rx = re.compile(r"\bInput\s*:", re.IGNORECASE)
+            out_rx = re.compile(r"\b(?:Desired\s+)?Output\s*:", re.IGNORECASE)
+            fn_rx = re.compile(r"^\s*def\s+(test_[A-Za-z0-9_]+)\s*\(", re.MULTILINE)
+            doc_rx = re.compile(
+                r'^\s*def\s+(test_[A-Za-z0-9_]+)\s*\([^)]*\)\s*(?:->[^:]+)?:\s*\n\s*(?:"""(.*?)"""|\'\'\'(.*?)\'\'\')',
+                re.MULTILINE | re.DOTALL,
+            )
+            for cdir in comp_dirs:
+                t_files = sorted(cdir.rglob("test_*.py"))
+                if not t_files:
+                    errors.append(f"tests/{cdir.name}: compartment test folder contains zero test_*.py files")
+                for tf in t_files:
+                    rel_tf = tf.relative_to(root)
+                    txt = tf.read_text(encoding="utf-8")
+                    head = "\n".join(txt.splitlines()[:40])
+                    if not route_rx.search(head):
+                        errors.append(f"{rel_tf}: module docstring must declare route 'Engine > Compartment [> Sub-Compartment]'")
+                    if not (in_rx.search(head) and out_rx.search(head)):
+                        errors.append(f"{rel_tf}: module docstring must declare 'Input:' and 'Output:' (or 'Desired Output:') contract")
+                    all_fns = fn_rx.findall(txt)
+                    docs_by_fn = {m.group(1): (m.group(2) if m.group(2) is not None else m.group(3)) for m in doc_rx.finditer(txt)}
+                    for fn_name in all_fns:
+                        fn_doc = docs_by_fn.get(fn_name, "")
+                        if not fn_doc:
+                            errors.append(f"{rel_tf}:{fn_name} missing docstring with route + Input/Output description")
+                            continue
+                        if not route_rx.search(fn_doc):
+                            errors.append(f"{rel_tf}:{fn_name} docstring missing route 'Engine > Compartment [> Sub-Compartment]'")
+                        if not (in_rx.search(fn_doc) and out_rx.search(fn_doc)):
+                            errors.append(f"{rel_tf}:{fn_name} docstring missing 'Input:' and 'Output:' contract")
+
+    # 5. Optional Strategic Report check (1 sentence, <= 27 words per section, zero slop)
     if args.strategic_report is not None:
         errors.extend(audit_strategic_report(args.strategic_report, slop_rx=slop_rx))
 

@@ -46,12 +46,15 @@ def scaffold_workspace(name: str, out_dir: pathlib.Path, daily_quota: int = 3) -
     if policy_path.exists():
         os.chmod(policy_path, 0o644)
     policy_obj = {
-        "policy_version": "5.6.0",
+        "policy_version": "5.7.0",
         "engine_tag": "collection_IE",
         "subject_id": slug,
         "daily_quota": int(daily_quota),
+        "require_catalog_tie": True,
+        "email_report_mode": "strategic_only",
         "schedules": {"rss_refresh_hours": 3, "source_sync_hours": 24, "daily_report_utc": "02:00"},
-        "manual_search": {"enabled": True, "trigger_when_rss_empty": True, "feed": "default", "queries": [], "max_pages": 1},
+        "manual_search": {"enabled": True, "trigger_when_rss_empty": False, "feed": "default", "queries": [], "max_pages": 2},
+        "rungs": [{"rung_id": "rss_primary_daily", "kind": "rss_feed", "feed": "default", "initial_weight": 1.0}],
         "allowed_qualities": [],
         "allowed_studio_slugs": [],
     }

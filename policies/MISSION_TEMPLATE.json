@@ -1,20 +1,30 @@
 {
-  "policy_version": "5.6.0",
+  "policy_version": "5.7.0",
   "engine_tag": "collection_IE",
   "subject_id": "collection_template",
   "daily_quota": 3,
+  "require_catalog_tie": true,
+  "email_report_mode": "strategic_only",
   "schedules": {
     "rss_refresh_hours": 3,
     "source_sync_hours": 24,
     "daily_report_utc": "02:00"
   },
   "manual_search": {
-    "enabled": false,
-    "trigger_when_rss_empty": true,
+    "enabled": true,
+    "trigger_when_rss_empty": false,
     "feed": "default",
     "queries": [],
-    "max_pages": 1
+    "max_pages": 2
   },
+  "rungs": [
+    {
+      "rung_id": "rss_primary_daily",
+      "kind": "rss_feed",
+      "feed": "default",
+      "initial_weight": 1.0
+    }
+  ],
   "triage": {
     "exploit_ratio": 0.9,
     "explore_ratio": 0.1,

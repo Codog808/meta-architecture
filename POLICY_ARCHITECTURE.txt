@@ -1,0 +1,171 @@
+Policy Architecture Six-Layer Map
+=================================
+Context: See DESIGN.txt, ARCHITECTURE.txt, and AGENTS.md.
+
+Purpose
+-------
+Holds every system rule in five policy compartments and four gates so human
+god can check all Layer 1..6 routes and hold Policy_Gap == 0.
+
+
+Reference Keys & Four Gates
+---------------------------
+Reference Keys:
+  I_Repo[x]   = Maps (.txt), docs (.md), tests, subject specs, and core code
+  I_RO[x]     = Read-only 0444 policy file and SHA-256 hash pin
+  I_Run[x]    = Tokens, VPN IPs, HTML cache, feeds, disk, files, and mail
+  Pol[x]      = Pass or block output from a policy sub-compartment
+
+Four Gates:
+  Gate[Linter] = Static checker on .txt, .md, route tests, and core code
+  Gate[Tests]  = Compartment test suites checking Input -> Output routes
+  Gate[0444]   = Read-only 0444 policy file + SHA-256 check at shift start
+  Gate[ZTA]    = Open god/dog token gate + closed VPN and sandbox containers
+
+
+Policy Compartments (Out = Action( Input ))
+-------------------------------------------
+  1. Structure (Layers, Maps, Core & Schemas)
+       Pol[Maps]    = Check_Maps( I_Repo[Blueprints] )          [Gate:Linter]
+       Pol[Core]    = Check_Core( I_Repo[Code], I_Repo[DB] )    [Gate:Linter]
+       Pol[Schemas] = Check_Schemas( I_Repo[Subject_Spec] )     [Gate:Tests]
+
+  2. Language (Width, Plain Words & Reports)
+       Pol[Format]  = Check_Format( I_Repo[Blueprints] )        [Gate:Linter]
+       Pol[Words]   = Check_Words( I_Repo[Docs], I_Run[Mail] )  [Gate:Linter]
+       Pol[Reports] = Check_Reports( I_Run[Mail], I_RO[Mode] )  [Gate:0444]
+
+  3. Testing (Compartment Suites, Routes & SMEs)
+       Pol[Folders] = Check_Test_Folders( I_Repo[Tests] )       [Gate:Linter]
+       Pol[Routes]  = Check_Test_Routes( I_Repo[Tests] )        [Gate:Linter]
+       Pol[Proof]   = Run_Tests( I_Repo[Tests], I_Run[SME] )    [Gate:Tests]
+
+  4. Flow_And_Quota (0444 Lock, Quota, Disk, Cache & Timers)
+       Pol[Lock]    = Read_Policy( I_RO[Policy_File] )          [Gate:0444]
+       Pol[Quota]   = Check_Quota( I_RO[Caps], I_Run[Disk_CE] ) [Gate:0444]
+       Pol[Timers]  = Check_Timers( I_RO[Timers], I_Run[Cache]) [Gate:0444]
+
+  5. Custody_And_Safety (god/dog Auth, VPN, Sandbox, Mail & Holds)
+       Pol[Auth]    = Check_Token( I_Run[Token], I_Run[Route] ) [Gate:ZTA]
+       Pol[Gates]   = Check_Gates( I_Run[VPN], I_Run[Sandbox] ) [Gate:ZTA]
+       Pol[Holds]   = Hold_Items( I_Run[Drops], I_Run[Mail] )   [Gate:Tests]
+
+
+1. Structure Compartment (Layer 1..6 Topology & Isolation)
+----------------------------------------------------------
+Checks six-layer maps, three-engine HTTP boundaries, domain-free core files,
+two-file SQLite storage, and valid 2D scene schemas.
+
+  - Six-Layer Map [L1..6 | All Engines > All Compartments] [Gate:Linter]:
+      Pass Product -> Engine -> Compartment -> Sub-Compartment -> Action
+      maps updated before code, and block unmapped code or code filenames.
+  - Three-Engine Boundary [L2 | IE, SE & CE > Frontend] [Gate:Tests]:
+      Pass open-token HTTP JSON across engines with zero SQLite tables in
+      SE, and block cross-engine table writes.
+  - Domain-Free Core [L2..5 | CE & IE > Core Code & Policies] [Gate:Linter]:
+      Pass domain-free core code and templates, and block hobby names or
+      local workspace paths outside subject folders.
+  - Dual-DB Split [L3..6 | CE > Database > Baseline & Custody] [Gate:Tests]:
+      Save catalog truth and held custody in two local DB files so saved
+      Bronze replays do not update or remove held items.
+  - Schema & 2D Gate [L4..6 | SE > Auditors & CE > Backend] [Gate:Tests]:
+      Pass valid 2D scene rows on a 0..100 scale, and block invalid or
+      non-video VR, game, serie, and trailer rows into DLQ.
+
+  Trace (hobby word in CE core -> blocked; VR row in Bronze -> held in DLQ):
+    Check_Core( I_Repo[Code] ) -> block -> Check_Schemas( VR_Row ) -> DLQ
+
+
+2. Language Compartment (Plain Words & Report Rules)
+----------------------------------------------------
+Checks 80-col map lines, one-sentence sections, basic verbs, plain state
+adjectives, <=27-word Strategic mail, and route-indexed Technical files.
+
+  - Blueprint Width [L1..4 | All Engines > All .txt Maps] [Gate:Linter]:
+      Pass .txt lines at <=80 columns with zero man-page headers, and block
+      lines >80 columns or 2-sentence bullets in .txt and .md docs.
+  - Word Budget [L1..6 | All Docs & IE > Reporting > Reports] [Gate:Linter]:
+      Pass concrete nouns, 24 basic verbs, and plain state adjectives while
+      blocking 23 slop words in docs and reports.
+  - Strategic Mail [L4..6 | IE > Reporting > Write_Reports] [Gate:0444]:
+      Pass 1-sentence <=27-word Problems, Solutions, and What Next with gap
+      change and engine names, and block paths, hashes, IPs, or traces.
+  - Technical File [L4..6 | IE > Reporting > Write_Reports] [Gate:0444]:
+      Save Engine > Compartment > Sub-Compartment lines on local disk and
+      send Strategic mail by default.
+
+  Trace (29-word section or slop word -> blocked before Outbox):
+    Check_Words( Strategic_Report ) -> fail -> Write_Reports blocks send
+
+
+3. Testing Compartment (Route-Indexed Compartment Proof)
+--------------------------------------------------------
+Checks compartment test folders, route-indexed Input -> Output docstrings,
+public reference suites, and open SME subagent checklists.
+
+  - Test Folders [L3..4 | All Engines > tests/<compartment>/] [Gate:Linter]:
+      Pass compartment test folders matching engine maps, and block root
+      test files or empty compartment test folders.
+  - Route Contracts [L4..6 | All Engines > Compartment Tests] [Gate:Linter]:
+      Pass module and test docstrings with Engine > Compartment routes and
+      Input -> Output nouns, and block missing routes or contracts.
+  - Stress & Seal [L1..6 | CE > usa-coins & All Release Tags] [Gate:Tests]:
+      Pass cold-boot, 16x duplicate, invalid-hash, and Min_Score tests with
+      zero .db, media, or secret files before release tags.
+  - Open SME Runs [L2 | Product > Engine SME Subagents] [Gate:Tests]:
+      Run engine SMEs in subagent windows with Pending, Running, and Done
+      steps and a <=27-word Strategic_Report check.
+
+  Trace (test missing Input/Output route -> blocked by static checker):
+    Check_Test_Routes( I_Repo[Tests] ) -> fail until route + Input/Output set
+
+
+4. Flow_And_Quota Compartment (0444 Policy, Quota, Cache & Timers)
+------------------------------------------------------------------
+Checks 0444 policy locks, catalog-tied daily quotas, 15-GB disk floors, local
+HTML caches, 3h/24h timers, 90/10 triage, and 1:1 seeding.
+
+  - 0444 Policy Lock [L3..6 | IE > Governance > Policy] [Gate:0444]:
+      Pass closed 0444 policy files matching SHA-256 pins, and block open
+      policy files or hash mismatches at shift start.
+  - Catalog Quota Law [L4..6 | IE > Policy & CE > Frontend] [Gate:0444]:
+      Add only matched CE catalog_id items (3/day, 1080p, valid studios) to
+      daily quota and remove pending Find_Set IDs so unmatched finds wait.
+  - Disk & Backlog Cap [L4..6 | IE > Governance > Doctor] [Gate:0444]:
+      Hold 15-GB disk floor (14d/5d alerts) and stop new staging when disk
+      is empty or pending Review has 25 items.
+  - Save HTML First [L4..6 | SE > Acquisition & Auditors] [Gate:0444+Tests]:
+      Read local cache first (details held, search 24h, RSS 3h, Data18
+      saved HTML), read 1-page listings first, and stop on 403 or captcha.
+  - Timers & Triage [L4..6 | IE > Governance & CE > Sync] [Gate:0444]:
+      Run 3h RSS, 24h rank 1..4 source sync (2+ roots), 02:00Z mail, 90/10
+      triage, 3-miss docket, queuedDL hold, and 1:1 seed stop.
+
+  Trace (2 unmatched files + 1 matched catalog_id -> 2/3 daily slots open):
+    Check_Quota( matched=1, unmatched=2, cap=3 ) -> open_slots=2
+
+
+5. Custody_And_Safety Compartment (ZTA Auth, Isolation & Holding)
+-----------------------------------------------------------------
+Checks god vs. dog tokens, closed VPN and sandbox containers, Proton-first
+mail fallback, and named holding tables so zero data is lost.
+
+  - god vs. dog Auth [L3..6 | CE > Frontend & IE/SE > Senders] [Gate:ZTA]:
+      Check open DB tokens per call (401 closed, 403 dog on god gates),
+      remove body signer fields, stop IE on 401/403, and hold god verdicts.
+  - Closed VPN Gate [L3..6 | SE > Perimeter & Product > Infra] [Gate:ZTA]:
+      Run remote reads inside WireGuard VPN (block VPN_IP == Host_IP or !=
+      Gluetun_IP), set UIs on 127.0.0.1, and set CE media read-only.
+  - Closed Video Sandbox [L3..6 | SE > Sandbox > Read_Videos] [Gate:ZTA]:
+      Run video checks with closed network and read-only mounts, skip .!qB,
+      .part, and pending paths, and block invalid files into alerts.
+  - Mail Order [L4..6 | IE > Reporting > Mailer > Send_Mail] [Gate:Tests]:
+      Send mail via Proton primary first and Gmail fallback second, block
+      remote non-TLS mail, and hold failed mail in Unsent_DLQ.
+  - Zero Lost Data [L3..6 | CE, IE & SE > Holding Tables] [Gate:Tests+ZTA]:
+      Hold every unmatched, duplicate, invalid, conflict, or 0-seed item in
+      Unmatched (looking_for_verified_video_information), Seen_Hashes, DLQ,
+      Discrepancy, Schema_Anomaly, Source_Conflicts, or Manual_Docket.
+
+  Trace (dog calls Auth_Verdict -> 403; unmatched MP4 -> held for source sync):
+    Check_Token( dog, Verdict ) -> 403; Hold_Items( MP4 ) -> Unmatched
