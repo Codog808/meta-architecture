@@ -1,0 +1,31 @@
+Subject Engine (Ama) Barebones Compartments
+===========================================
+
+1. Perimeter Compartment
+   - VPN_Checker: Block all external jobs when VPN IP matches host IP.
+   - Torrent_Client: Add magnets, set tags, and read active hashes.
+
+  Trace:
+    Perim[Tunnel] = Check_VPN( Host[IP], VPN[IP] )
+
+2. Auditors Compartment
+   - Source_Readers: Read catalog APIs and saved HTML pages in rank order.
+   - Schedule_Reader: Read upcoming release dates for capacity planning.
+
+  Trace:
+    Audit[Bronze] = Read_Sources( Perim[Tunnel], Cache[Saved_HTML] )
+
+3. Acquisition Compartment
+   - HTML_Cache: Save fetched HTML and XML pages on disk to cut queries.
+   - RSS_Manager: Set 3-hour feed timer and start-anchored studio rules.
+   - Search_Bar_Runner: Read saved or live search HTML and stage matches.
+
+  Trace:
+    Acq[Candidates] = Run_Search_Bar( Query[Text], Cache[Saved_HTML] )
+
+4. Sandbox Compartment
+   - Video_Reader: Check local files offline with network disabled.
+   - File_Hasher: Compute OSHASH and SHA-256 hashes for CE intake.
+
+  Trace:
+    Sand[Proofs] = Hash_Files( Downloads[Folder] )

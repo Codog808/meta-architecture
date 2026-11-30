@@ -1,0 +1,23 @@
+# Meta-Architecture Product Design
+==================================
+Companion to ARCHITECTURE.txt and README.md.
+
+
+Why Six Layers Build Any Collection Product
+-------------------------------------------
+1. Product Goal
+   - Every product finds, checks, and stores items until Gap == 0.
+
+2. Three Decoupled Engines
+   - Collection Engine (CE): Barebones vault for catalog truth and reviews.
+   - Collection Intelligence Engine (collection_IE): Barebones shift controller.
+   - Subject Engine (Ama): Context adapter for sources, feeds, and HTML cache.
+
+3. Six-Layer Rule
+   - Map Product -> Engine -> Compartment -> Sub-Compartment -> Action -> Input.
+   - Give every compartment its own ARCHITECTURE.txt map and tests folder.
+
+4. Plain Words & Low Network Load
+   - Use unlimited nouns, basic verbs, and plain state adjectives in docs.
+   - Save web HTML pages to local disk cache to stop repeat network queries.
+   - Reserve all item approvals for human god while dog only reads and queues.

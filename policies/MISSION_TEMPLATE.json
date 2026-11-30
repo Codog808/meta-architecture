@@ -1,0 +1,43 @@
+{
+  "policy_version": "5.6.0",
+  "engine_tag": "collection_IE",
+  "subject_id": "collection_template",
+  "daily_quota": 3,
+  "schedules": {
+    "rss_refresh_hours": 3,
+    "source_sync_hours": 24,
+    "daily_report_utc": "02:00"
+  },
+  "manual_search": {
+    "enabled": false,
+    "trigger_when_rss_empty": true,
+    "feed": "default",
+    "queries": [],
+    "max_pages": 1
+  },
+  "triage": {
+    "exploit_ratio": 0.9,
+    "explore_ratio": 0.1,
+    "max_consecutive_misses": 3,
+    "lease_ttl_seconds": 1800,
+    "cooldown_seconds": 21600,
+    "fact_ttl_seconds": 10800,
+    "learning_rate": 0.25
+  },
+  "resource_bargain": {
+    "reserve_floor_gb": 15.0,
+    "warning_days_horizon": 14.0,
+    "critical_days_horizon": 5.0,
+    "assumed_item_gb": 1.0,
+    "max_pending_review_backlog": 25
+  },
+  "allowed_qualities": [],
+  "allowed_studio_slugs": [],
+  "seeding": {
+    "enabled": true,
+    "min_seed_ratio": 1.0,
+    "pause_after_target": true,
+    "auto_resume_under_target": true,
+    "backup_torrents": true
+  }
+}
