@@ -1,23 +1,35 @@
-# Word Budget & Report Format
+# Word Budget & Definition Templates
 
-## Scope
-- Documentation (`.txt`, `.md`) and `T/S` reports follow the strict verb and adjective lists below.
-- Regular prompts and chat replies stay loose and natural while preferring simple verbs.
+## 1. Four Verbosity Tiers
 
-## Nouns (Unlimited)
-- Use exact system nouns: `Product`, `Engine`, `Compartment`, `Sub-Compartment`, `Feed`, `Search Bar`, `HTML Cache`, `Torrent`, `File`, `Hash`, `Table`, `Queue`, `Tag`, `Token`, `Timer`, `Mail`, `Test`.
+| Tier | Verb Count | When to Use | Allowed Verbs |
+| :--- | :--- | :--- | :--- |
+| **Tier 0 — Equation Floor** | **`1`** | Core ontology & pure definitions (`A = B`) | `is` |
+| **Tier 1 — Atomic `ISA`** | **`9`** | System rules, machine cards & architecture specs | `is`, `has`, `set`, `get`, `send`, `hold`, `check`, `run`, `stop` |
+| **Tier 2 — Medium-High** | **`24`** | General `.txt`/`.md` documentation & reports | Tier 1 + `read`, `write`, `find`, `match`, `add`, `remove`, `start`, `wait`, `save`, `tag`, `block`, `pass`, `fail`, `fix`, `update` |
+| **Tier 3 — Loose** | **Open** | Natural conversation & exploratory design | Plain everyday verbs preferred; zero jargon |
 
-## Allowed Basic Verbs
-- State & Access: `is`, `has`, `get`, `set`, `read`, `write`.
-- Search & Check: `find`, `check`, `match`.
-- Change & Control: `add`, `remove`, `start`, `stop`, `run`, `wait`, `send`, `save`, `tag`, `hold`, `block`, `pass`, `fail`, `fix`, `update`.
+### The `3 x 3` Atomic Verb Grid (`Tier 1`)
+- **Structure *(What exists)***: `is` *(identity/state)* · `has` *(parts/ownership)* · `set` *(define/wall/write)*
+- **Flow *(How parts move)***: `get` *(pull/read)* · `send` *(emit valid output)* · `hold` *(keep/wait/bin)*
+- **Control *(How rules govern)***: `check` *(test/match truth)* · `run` *(execute)* · `stop` *(halt/block/exit)*
 
-## Allowed Plain Adjectives
-- State: `new`, `old`, `open`, `closed`, `empty`, `full`, `valid`, `invalid`.
-- Pipeline: `matched`, `unmatched`, `held`, `pending`, `stale`, `fresh`, `manual`, `auto`, `daily`, `local`, `remote` (plus exact numbers like `3-hour`, `24-hour`, `1080p`).
+---
 
-## Blocked Slop Words
-- The checker blocks filler adverbs and jargon words including `orthogonal`, `idempotent`, `synthesize`, `attenuate`, `masquerade`, `bootstrap`, `operationalize`, `leverage`, `facilitate`, `heuristic`, `seamlessly`, `transparently`, `comprehensively`, `granular`, `cybernetic`, `dialectic`, `cleanly`, `strictly`, and `automatically`.
+## 2. Nouns, Adjectives & Blocked Slop
 
-## Technical Report Item Template
-- Format every item as **`Engine > Compartment > Sub-Compartment`** — Action: `<verb>` | Input: `<nouns>` | Error/Fix: `<plain sentence>` | Test: `<suite result>`.
+- **Nouns (Unlimited)**: Put precision in concrete nouns (`Product`, `Sub-Product`, `Machine`, `Wall`, `Desire`, `Reality`, `Gap`, `Input`, `Output`, `Source_of_Truth`, `Hold_Bin`, `Cache`, `Token`, `Timer`).
+- **Plain State Adjectives**: Limit modifiers in docs/reports to clear states and counts (`new`, `old`, `open`, `closed`, `empty`, `full`, `valid`, `invalid`, `matched`, `unmatched`, `held`, `pending`, `stale`, `fresh`, `manual`, `auto`, `daily`, `local`, `remote`).
+- **Blocked Word-Slop**: Avoid filler adverbs and inflated jargon (`orthogonal`, `idempotent`, `synthesize`, `attenuate`, `masquerade`, `bootstrap`, `operationalize`, `leverage`, `facilitate`, `heuristic`, `seamlessly`, `transparently`, `comprehensively`, `granular`, `cybernetic`, `dialectic`, `cleanly`, `strictly`, `automatically`).
+
+---
+
+## 3. Fixed Definition Card (`Tier 1` Template)
+
+```text
+Symbol : <One Plain Noun>
+Is     : <One-line identity>
+Has    : <Parts, Inputs, or Source_of_Truth>
+Rules  : <Short lines using the 9 atomic verbs>
+Stop   : <Exact exit or block condition>
+```

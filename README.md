@@ -1,22 +1,27 @@
 # Meta-Architecture
 
-## Purpose
-This repository holds the six-layer product structure, plain-word policy, compliance checker, and barebones engine templates for building `Gap == 0` collection systems.
+A domain-agnostic study of **frameworks**, **policies**, and **foundational references** for making complex systems simple to understand and efficient to run.
 
-## Companion Engines
-- **Collection Engine (`CE`)**: Barebones catalog truth, review queue, and custody vault (`Codog808/Collection_Engine`).
-- **Collection Intelligence Engine (`collection_IE`)**: Barebones shift controller, health checker, and dual-tier mail sender (`Codog808/Intelligence-Engine`).
-- **Subject Engine (`Ama` / `SE`)**: Context adapter for VPN perimeter, source readers, HTML page cache, feeds, and offline file hashing (`Codog808/Ama`).
+---
 
-## Six-Layer Product Structure
-- **Layer 1 — Product**: Names the system and tracks open items toward `Gap == 0`.
-- **Layer 2 — Engine**: Splits the product into `CE`, `collection_IE`, and `SE`.
-- **Layer 3 — Compartment**: Groups related components in a folder with its own `ARCHITECTURE.txt` and `tests/<compartment>/`.
-- **Layer 4 — Sub-Compartment**: Gives each component one clear job.
-- **Layer 5 — Action**: Uses one basic verb (`Out = Verb( Input )`).
-- **Layer 6 — Input**: Lists the exact files, cached HTML pages, tokens, or human approvals required.
+## `GRL` Applied to Meta-Architecture Itself
 
-## Quick Start
-- Run `python3 scripts/audit_engine_compliance.py --repo . --require-compartment-arch` to check maps, plain words, and domain bleed.
-- Run `python3 scripts/scaffold_new_collection.py --name <product> --out <dir>` to create a new barebones collection workspace.
-- Run `python3 -m unittest discover -s tests -t . -v` to verify all framework tests.
+- **Goal**: Find the clearest way to make complex systems easy to understand and efficient to operate.
+- **Reframe**:
+  - **Desire**: Applied real-world systems adopt these frameworks and policies and return genuine gains in clarity, reliability, and low-friction execution.
+  - **Reality**: Language budgets, `Product <-> Machine` walls, and `GRL` loops already improve readability and catch structural mud early, while several questions (such as human-vs-machine pace mismatches and when abstraction hits diminishing returns) remain open under field testing.
+- **Loop**: Test ideas against real working systems (`gap = desire - reality`). Keep rules that turn complexity into simplicity; cut rules that turn into bureaucracy.
+
+---
+
+## Repository Map
+
+- **`frameworks/`** — Core mental models for structuring goals, boundaries, and state:
+  - [GRL.md](frameworks/GRL.md) — `Goal -> Reframe -> Loop`, Data Loops vs. Machine Loops, `Product <-> Machine` reframing, and Wall Standards.
+  - [SYSTEM_ANATOMY.md](frameworks/SYSTEM_ANATOMY.md) — Progression from `Pass | Block` switches to Logic, Looped Memory, Control, `ISA`, and Second-Order Observers.
+  - [REMEMBRANCE_OF_IS.md](frameworks/REMEMBRANCE_OF_IS.md) — `is` (`=`) as pure substitution, ground nouns as primitives, and `Rule = Condition -> (Pass | Hold)`.
+- **`policies/`** — Practical rules for language, boundaries, trust, and testing:
+  - [POLICY_ARCHITECTURE.md](policies/POLICY_ARCHITECTURE.md) — Five clear policy domains (Language, Walls, Truth & Zero-Loss, Continuity Guards, Black-Box Proof).
+  - [WORD_BUDGET.md](policies/WORD_BUDGET.md) — Four verbosity tiers (`Loose`, `24-Verb`, `9-Verb Atomic`, `1-Verb is`), plain adjectives, and fixed definition cards.
+- **`references/`** — Intellectual lineage and primary reading:
+  - [AUTHORS_AND_READING.txt](references/AUTHORS_AND_READING.txt) — Cybernetics, `OODA`, Computability & Halting, Structured Design, Information Hiding, and Second-Order Observation.

@@ -1,0 +1,106 @@
+Foundational Authors, Domains & Reading Material
+================================================
+Purpose: Primary thinkers and texts behind GRL, OODA, Cybernetics,
+Computability, Structured Decomposition, and Second-Order Observation.
+
+
+1. Cybernetics, Feedback & Homeostasis
+--------------------------------------
+  - Norbert Wiener — "Cybernetics: Or Control and Communication in the Animal
+    and the Machine" (1948)
+      Domain : Cybernetics & Control Theory
+      Core   : Goal-seeking systems steer by measuring negative feedback error
+               (Gap = Target - Actual) rather than open-loop guesswork.
+
+  - W. Ross Ashby — "Design for a Brain" (1952) & "An Introduction to
+    Cybernetics" (1956)
+      Domain : Cybernetics, Homeostasis & Systems Regulation
+      Core   : Law of Requisite Variety (a controller needs at least as many
+               distinctions as the disturbances it faces) and Ultrastability
+               (keeping essential health variables inside viable bounds).
+
+  - Walter B. Cannon — "The Wisdom of the Body" (1932)
+      Domain : Physiology & Homeostasis
+      Core   : Coined "homeostasis" for the background regulatory guards that
+               keep an organism stable enough to pursue external goals.
+
+
+2. Goal Loops, Orientation & Decision Cycles
+--------------------------------------------
+  - George A. Miller, Eugene Galanter & Karl H. Pribram — "Plans and the
+    Structure of Behavior" (1960)
+      Domain : Cognitive Science & Behavioral Cybernetics
+      Core   : Introduced the TOTE unit (Test -> Operate -> Test -> Exit),
+               showing how complex plans decompose into nested Gap-check loops
+               down to motor primitives.
+
+  - John R. Boyd — "Destruction and Creation" (1976) & "The Essence of Winning
+    and Losing" (1995)
+      Domain : Strategic Theory & Epistemology
+      Core   : Formulated the OODA loop (Observe -> Orient -> Decide -> Act) and
+               used Godel's Incompleteness, Heisenberg Uncertainty, and the
+               Second Law of Thermodynamics to prove no closed system can verify
+               its own orientation without outside reality checks.
+
+
+3. Computability, Primitives & The Halting Problem
+--------------------------------------------------
+  - Alan M. Turing — "On Computable Numbers, with an Application to the
+    Entscheidungsproblem" (1936)
+      Domain : Computability Theory & Mathematical Logic
+      Core   : Proved that any computable goal reduces to tiny state-and-symbol
+               primitives (Turing completeness), and proved the Halting Problem
+               (an unbounded "while Gap > 0" loop cannot always prove on its
+               own whether it will reach 0 or stagnate forever).
+
+  - Claude E. Shannon — "A Symbolic Analysis of Relay and Switching Circuits"
+    (1937) & "A Mathematical Theory of Communication" (1948)
+      Domain : Digital Logic & Information Theory
+      Core   : Proved physical Pass/Block switches implement Boolean algebra
+               (gates + latches = logic + memory) and formalized separating
+               signal from noise across untrusted channels.
+
+  - Yale N. Patt & Sanjay J. Patel — "Introduction to Computing Systems: From
+    Bits & Gates to C/C++ & Beyond" (2000)
+  - Andrew S. Tanenbaum — "Structured Computer Organization" (1976)
+      Domain : Computer Architecture & Layered Abstraction
+      Core   : Map the clean progression from Physics -> Transistors -> Logic
+               Gates & Memory Latches -> Microarchitecture -> ISA -> OS ->
+               Application.
+
+
+4. Simplicity, Walls & Modularity
+---------------------------------
+  - Edsger W. Dijkstra — "Notes on Structured Programming" (1970) & "On the
+    Role of Scientific Thought" (EWD447, 1974)
+      Domain : Software Engineering, Formal Reasoning & Separation of Concerns
+      Core   : Simplicity is a prerequisite for reliability; build systems out
+               of small, provable loops and separate concerns so a human mind
+               never holds more than one small frame at once.
+
+  - David L. Parnas — "On the Criteria To Be Used in Decomposing Systems into
+    Modules" (1972)
+      Domain : Software Architecture & Modularity
+      Core   : Do not split modules merely along flowchart steps; draw walls
+               around secrets / likely reasons to change (Information Hiding)
+               behind narrow interfaces.
+
+  - Herbert A. Simon — "The Architecture of Complexity" (1962)
+      Domain : Complex Systems & Design Science
+      Core   : "Nearly decomposable systems" — complex products succeed only
+               when built from stable intermediate sub-products (Watchmaker
+               parable) with dense internal work and sparse handoffs.
+
+
+5. Distinctions, Substitution & Second-Order Observers
+------------------------------------------------------
+  - George Spencer-Brown — "Laws of Form" (1969)
+      Domain : Formal Logic & Philosophy of Distinction
+      Core   : Every model begins with one act: "Draw a distinction" (an inside
+               that passes vs. an outside held apart).
+
+  - Heinz von Foerster — "Observing Systems" (1981)
+      Domain : Second-Order Cybernetics
+      Core   : State is not raw marks in storage; state requires an Observer
+               reading marks through a frame, and a Second-Order Observer
+               (human) to audit the first observer's blind spots.
