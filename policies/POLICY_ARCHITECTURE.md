@@ -20,7 +20,8 @@ Policies are organized into **five explicit domains** so rules stay visible and 
 
 ---
 
-## 2. Boundary & Mapping Policies
+## 2. Boundary, Mapping & Reuse Policies
+- **Never Reinvent the Wheel**: Reuse proven mental models (`TOTE`, `OODA`), OS/platform primitives, and native host features before building custom machinery or redundant docs; add custom structure only where existing tools leave a real gap in meaning or safety.
 - **Map First**: Draw or update the `Product <-> Machine` map before changing implementation.
 - **Earned Walls Only**: Draw a new `Machine` wall only when it produces a **Distinct Sub-Product**, sits on a **Natural Seam** (different trust, pace, or reason to change), and keeps a **Narrow Handoff**. Collapse `1 -> 1` pass-through wrappers.
 - **One-Word Naming Rule**: Every `Machine` has one plain noun; if it needs a hyphenated phrase ("and / misc / helper"), redraw the compartment walls.
