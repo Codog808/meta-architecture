@@ -49,7 +49,7 @@ Rather than dumping all external conditions into one vague "Homeostasis" bucket,
 ---
 
 ## 5. Proof, Critique & Reporting Policies
-- **Have Critiques**: Every framework, policy, map, or design proposal must attach explicit critiques attacking its own blind spots, tradeoffs, and failure modes — nothing is presented as settled without showing where it breaks.
+- **Have Critiques *(Keep Stepping)***: Attach critiques that expose conditions that **actually break a rule or the system**; let ongoing self-doubt keep you sharp without paralyzing motion — call out diminishing returns and take the next real step.
 - **Route-Indexed `Input -> Output` Checks**: Describe every test by the exact route used to report problems (`Product > Machine > Sub-Machine`), feeding explicit `Inputs` and asserting the `Desired Output` (`Pass` + `Hold_Bin` accounting).
 - **Dual-Tier Reporting**:
   - **Strategic Summary *(Sent)***: `Problems`, `Solutions`, and `What Next` in one short plain sentence each (`<= 27` words), stating whether `gap` shrank or grew since last check.
