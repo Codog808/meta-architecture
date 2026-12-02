@@ -8,7 +8,7 @@ Policies are organized into **five explicit domains** so rules stay visible and 
   ├── 2. Boundary Policies        ──► Product <-> Machine walls, routes, isolation
   ├── 3. Truth & Custody Policies ──► Desire/Reality integrity, Zero Trust, Zero Loss
   ├── 4. Continuity Policies      ──► Hygiene, resource limits, pace, stagnation
-  └── 5. Proof Policies           ──► Route-indexed Input -> Output black-box checks
+  └── 5. Proof & Critique Policies ──► Route-indexed checks, self-critiques, reports
 ```
 
 ---
@@ -21,7 +21,7 @@ Policies are organized into **five explicit domains** so rules stay visible and 
 ---
 
 ## 2. Boundary, Mapping & Reuse Policies
-- **Never Reinvent the Wheel**: Reuse proven mental models (`TOTE`, `OODA`), OS/platform primitives, and native host features before building custom machinery or redundant docs; add custom structure only where existing tools leave a real gap in meaning or safety.
+- **Never Reinvent the Wheel *(With Readability Guard)***: Reuse proven mental models (`TOTE`, `OODA`), thin OS/platform primitives, and native host features before building custom machinery; keep custom maps when they convey *intent* that raw file trees hide, and never import bloated black-box dependencies when a small transparent piece is easier to understand in `2` minutes.
 - **Map First**: Draw or update the `Product <-> Machine` map before changing implementation.
 - **Earned Walls Only**: Draw a new `Machine` wall only when it produces a **Distinct Sub-Product**, sits on a **Natural Seam** (different trust, pace, or reason to change), and keeps a **Narrow Handoff**. Collapse `1 -> 1` pass-through wrappers.
 - **One-Word Naming Rule**: Every `Machine` has one plain noun; if it needs a hyphenated phrase ("and / misc / helper"), redraw the compartment walls.
@@ -48,7 +48,8 @@ Rather than dumping all external conditions into one vague "Homeostasis" bucket,
 
 ---
 
-## 5. Black-Box Proof & Reporting Policies
+## 5. Proof, Critique & Reporting Policies
+- **Have Critiques**: Every framework, policy, map, or design proposal must attach explicit critiques attacking its own blind spots, tradeoffs, and failure modes — nothing is presented as settled without showing where it breaks.
 - **Route-Indexed `Input -> Output` Checks**: Describe every test by the exact route used to report problems (`Product > Machine > Sub-Machine`), feeding explicit `Inputs` and asserting the `Desired Output` (`Pass` + `Hold_Bin` accounting).
 - **Dual-Tier Reporting**:
   - **Strategic Summary *(Sent)***: `Problems`, `Solutions`, and `What Next` in one short plain sentence each (`<= 27` words), stating whether `gap` shrank or grew since last check.
