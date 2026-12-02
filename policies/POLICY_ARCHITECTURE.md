@@ -32,7 +32,7 @@ Policies are organized into **five explicit domains** so rules stay visible and 
 ## 3. Truth, Trust & Zero-Loss Policies
 - **Zero Blind Trust**: Treat every external input, network payload, and local file as untrusted until checked against an authoritative `Source_of_Truth` (`3` verification steps before `1` state write).
 - **Clean Subtraction Rule (`gap = desire - reality`)**: Count an item in `Reality` **only** when it ties back to an item in `Desire`. Unindexed finds sit in a separate holding state so subtraction never lies.
-- **Zero Lost Data (`Pass | Hold`)**: Never silently drop bad, duplicate, incomplete, or unmatched inputs — every non-passing item goes into a named `Hold_Bin` with its reason.
+- **Liberal Quarantine of Mistake-Products (`Pass | Quarantine | Block-Malicious`)**: Keep `Quarantine` separate from `Reality` (`gap = desire - reality`), and **be liberal in keeping mistake-products** (off-spec records, unindexed finds, duplicates, partial/anomalous artifacts) whenever they do not destroy or attack the system — mistake-products carry learning, audit, and future-matching value. Hard-block or destroy only genuinely malicious or destructive payloads.
 - **Maker != Checker**: No automated worker approves its own work into final `Reality`; a separate authority (human sign-off) owns final custody approval.
 
 ---

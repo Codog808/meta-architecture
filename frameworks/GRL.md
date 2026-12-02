@@ -5,10 +5,11 @@
 Every system, subsystem, or task starts with the same three questions:
 
 - **Goal**: *What are we doing?* *(Establishes the prerequisites for Desire.)*
-- **Reframe**: *What is our Desire and our Reality?*
+- **Reframe**: *What is our Desire, our Reality, and our Quarantine?*
   - **Desire**: *How do we know what we want?* *(The authoritative target set or standard.)*
-  - **Reality**: *What do we have?* *(The verified set currently held.)*
-- **Loop**: *When are we done?* *(`gap = 0`, where `gap = desire - reality`.)*
+  - **Reality**: *What do we have?* *(The verified set currently held that matches Desire.)*
+  - **Quarantine *(Mistake-Products)***: *What missed Desire without harming the system?* *(Liberal retention: keep off-spec, unmatched, duplicate, or anomalous "mistake-products" safely aside whenever they are non-destructive and non-malicious — mistake-products hold diagnostic, provenance, and future-reclassification value. Destroy or hard-block only genuinely malicious or system-destroying payloads.)*
+- **Loop**: *When are we done?* *(`gap = 0`, where `gap = desire - reality`; `Quarantine` stays outside `Reality` so `gap` math never lies while zero non-malicious mistake-products are lost.)*
 
 While `gap > 0`, **the loop is the constant** driving work forward. When `gap = 0`, the product is complete (or drops to a quiet watch if `Desire` can grow over time).
 
