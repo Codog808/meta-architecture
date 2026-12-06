@@ -79,24 +79,43 @@ Operational execution and Strategic reporting run in separate agent contexts:
 
 ---
 
-## 5. Component-Headed Hierarchical Unordered-List Problem Map (`PROBLEMS.md`)
+## 5. Active-Only Problem Map (`PROBLEMS.md`), Archive (`SOLVED_PROBLEMS.md`) & Diminishing Returns
 
-All problems discovered in execution, critiques, or open discussion are stored in `PROBLEMS.json` and rendered into `PROBLEMS.md` as a **component-headed nested unordered list**:
-
-- Top-level Markdown headers name each system part (`## Collection Engine`, `## Intelligence Engine`, `## Subject Engine`, `## Homeostasis`, `## Persistence`).
-- Parent problems sit as top-level unordered bullets (`- ...`) under their component header.
-- Granular sub-problems discovered while facing a parent problem nest as indented sub-lists (`  - ...`) directly under that parent bullet, tagging return tier (`extravagant`, `moderate`, `diminishing`) and conjoining clusters.
+### Active vs. Archived Separation
+- **`PROBLEMS.md` *(Open Only)***: Renders strictly `open` and `in_progress` problems grouped under component headers (`## Homeostasis`, `## Persistence`, `## Subject Engine`, `## Intelligence Engine`, `## Collection Engine`) with nested sub-lists under parent bullets and causal problem chains at the top.
+- **`SOLVED_PROBLEMS.md` *(Resolved & Halted Archive)***: Solved or halted items move immediately out of `PROBLEMS.md` into `SOLVED_PROBLEMS.md` so the active map stays uncluttered without losing historical provenance.
 
 ```markdown
 ## Collection Engine
-- **`P-005`** [`moderate` · `open`]: Frontend layout looks gross during daily review.
-  - **`P-006`** [`moderate` · `open`]: Queue cards crowd metadata and controls into dense blocks.
-  - **`P-007`** [`diminishing` · `open`]: Palette lacks contrast between Queue and Reality states.
+- **`P-006`** [`moderate` · `open`]: Frontend layout looks gross during daily review — Fix: Clean up review page layout, card spacing, and state contrast.
+  - **`P-007`** [`moderate` · `open`]: Review cards pack fields and verdict buttons into cramped blocks — Fix: Split video player, slot details, and verdict controls into clear rows.
 ```
+
+### Objective Diminishing Returns Standard (`Return Tier & Stop-Iterating Rules`)
+Every problem and branch iteration is classified by measurable `GRL` impact rather than subjective taste:
+
+1. **`extravagant` *(Immediate Priority)***:
+   - Flips a halted/faulted loop (`fault`/`wait` $\to$ `run`), prevents `Reality` or `Persistence` loss (`1` $\to$ `2` copies, disk floor protection), or solves **`>= 2` conjoined problems** with one root-cause fix.
+2. **`moderate` *(Scheduled After `extravagant` Clears)***:
+   - Cuts daily human `god` review steps/time by **`>= 20%`**, drops hot-path latency by **`>= 2x`**, or closes a `Homeostasis` monitoring blindspot.
+3. **`diminishing` *(Parked Automatically — Stop-Iterating Rules)***:
+   - **Rule A (`Zero-Delta Rule`)**: Moves `Gap` velocity by `0`, `Homeostasis` safety/visibility by `0`, and daily human review steps by **`< 20%`** (or targets hypothetical edge cases with `0` logged occurrences in `failures.jsonl`).
+   - **Rule B (`2-Pass / 150-LOC Trial Cutoff`)**: If a trial branch exceeds **`2` iteration passes** or **`150` net LOC** without hitting its target metric, remaining polish is tagged `diminishing` and parked so execution keeps stepping.
+   - **Rule C (`Regression Risk > Gain`)**: Rewriting or restyling a `Known-Good` component (`100%` passing tests, `0` live faults) solely for code aesthetics is parked as `diminishing`.
 
 ---
 
-## 6. Enforcement: Noun-Adjacency Gate (`pov check-strategic`) + `policy-checker` AI
+## 6. Known-Good Baseline vs. Trial Branch Iteration (`main` vs. `exp/*`)
+
+Live production state (`Reality`, `Desire`, `Quarantine`, and cron loops) never runs experimental edits directly:
+
+1. **`Known-Good` Source of Truth (`main` + `KNOWN_GOOD.json`)**: Live containers and cron schedules run strictly from `main`, pinned by commit SHAs and passing compliance/test counts in `KNOWN_GOOD.json`.
+2. **Isolated Trial Worktrees (`exp/<slug>`)**: Every fix or UI experiment branches into an isolated `git worktree` bound to disposable SQLite copies and an ephemeral port (such as `:18765` beside live `:8765`).
+3. **Promote or Discard Gate**: A trial branch merges to `main` (`Known-Good`) only when unit/route tests pass, compliance checks pass, and human `god` approves (before hitting the `2-Pass` diminishing-returns cutoff); failed or low-return trials are deleted in one command without touching `Known-Good`.
+
+---
+
+## 7. Enforcement: Noun-Adjacency Gate (`pov check-strategic`) + `policy-checker` AI
 
 When `mode == "project"`, enforcement runs in two layers (`Maker != Checker`):
 
@@ -108,7 +127,7 @@ When `mode == "project"`, enforcement runs in two layers (`Maker != Checker`):
 
 ---
 
-## 7. Self-Critiques *(Conditions That Break This Policy)*
+## 8. Self-Critiques *(Conditions That Break This Policy)*
 
 1. **Nested List Sprawl**:
    - Deeply nested sub-lists can hide `extravagant` blockers under cosmetic parent items; keep a top summary count of open `extravagant` items and group shared root causes via `cluster`.
