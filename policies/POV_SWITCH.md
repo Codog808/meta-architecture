@@ -2,104 +2,115 @@
 
 ## 1. Two Conversation Modes: `open` vs. `project`
 
-Applying strict vocabulary cages during open brainstorming kills critical thinking, while running an active project without boundaries causes context sprawl. Conversations therefore separate cleanly into **two modes**:
+Strict vocabulary limits during open design kill critical thinking, while running an active project without boundaries causes context sprawl. Conversations separate into **two modes**:
 
 1. **`open` Mode *(Default — Critical Thinking & Architecture Design)***:
-   - Used when exploring ideas, questioning assumptions, or designing frameworks (outside active project execution).
-   - **Rules Applied**: **None** — full natural language, open debate, and zero `policy-checker` overhead.
-2. **`project` Mode *(Focusing on a Project — `strategic` | `operational` | `technical`)***:
-   - Engaged **only** when actively running, developing, testing, or shipping a project.
-   - **Rules Applied**: Strict `pov` language boundaries, **mandatory closing `Critique` at every level**, persistent **Problem Triage** (including conjoining problems and return tiers), and **`policy-checker` validation**.
+   - Used when exploring ideas, questioning assumptions, or designing frameworks outside project execution.
+   - **Rules Applied**: **None** — natural language, open debate, and zero `policy-checker` overhead.
+2. **`project` Mode *(Active Execution — `strategic` | `operational` | `technical`)***:
+   - Engaged when running, fixing, testing, or reporting on an active project (typically segmented across dedicated Operational and Strategic agents while design chat stays `open`).
+   - **Rules Applied**: Strict `pov` vocabulary ceiling, noun-adjacency enforcement, **mandatory closing `Critique` at every level**, component-nested **Problem Map (`PROBLEMS.md`)**, and **`policy-checker` validation**.
 
 ---
 
 ## 2. How the Switch Works (`state.json`)
 
-A single `state.json` file tracks each `conversation_id`'s `mode`, target `project`, and active `pov`:
+A single `state.json` file maps each `conversation_id` (human chat or dedicated agent) to its `mode`, target `project`, and active `pov`:
 
 ```json
 {
   "default_mode": "open",
   "conversations": {
-    "conv-design-chat": {
+    "conv-human-design": {
       "mode": "open",
       "project": null,
       "pov": null,
-      "updated_at": "2026-12-06T19:22:00Z"
+      "updated_at": "2026-12-06T19:45:00Z"
     },
-    "conv-project-run": {
+    "conv-ops-worker": {
+      "mode": "project",
+      "project": "Project_X",
+      "pov": "operational",
+      "updated_at": "2026-12-06T19:45:00Z"
+    },
+    "conv-strategic-reporter": {
       "mode": "project",
       "project": "Project_X",
       "pov": "strategic",
-      "updated_at": "2026-12-06T19:22:00Z"
+      "updated_at": "2026-12-06T19:45:00Z"
     }
   }
 }
 ```
 
 ### Switch Commands
-- **Enter / Switch Project POV**: `pov focus <project> <strategic|operational|technical>` (or `pov set <strategic|operational|technical>` when already focused on a project).
-- **Exit Back to Open Thinking**: `pov open` — sets `mode: "open"` and turns off all POV restrictions immediately.
+- **Enter / Switch Project POV**: `pov focus <project> <strategic|operational|technical>` (or `pov set <strategic|operational|technical>`).
+- **Exit Back to Open Thinking**: `pov open` — sets `mode: "open"` immediately.
 
 ---
 
-## 3. Rules Implemented in `project` Mode (`strategic` · `operational` · `technical`)
+## 3. Rules in `project` Mode (`strategic` · `operational` · `technical`)
 
-When `mode == "project"`, **every single response** in `strategic`, `operational`, and `technical` obeys its row below **and** ends with a mandatory `Critique` section:
+When `mode == "project"`, **every response** obeys its row below and ends with a `Critique`:
 
 | `pov` | Purpose | Allowed Nouns *(Ceiling)* | Allowed Verbs | Adjectives | Blocked Content | Closing `Critique` |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **`strategic`** | Whole-project `GRL` truth & direction | **`5` nouns**: `Goal`, `Desire`, `Reality`, `Quarantine`, `Gap` *(+ target names & counts)* | **`6` verbs**: `is`, `has` *(sets)* · `run`, `wait`, `fault`, `halt` *(control)* | **`0`** | `CRUD`, machines, stages, ports, code, **all filenames**, **all adjectives** | **Required on every response** |
-| **`operational`** | Moving items across machines & human frontends | Strategic `5` + `Frontend` *(Text, CLI, Web, Mail)*, `Engine`, `Extract`, `Transform`, `Load`, `Sandbox`, `Tunnel`, `Queue`, `Hold`, `Backup`, `Human`, `Worker`, `Homeostasis` | Strategic `6` + **`CRUD` (`create`, `read`, `update`, `delete`)** + **`check`** | **`0` decorative** | **All filenames**, file trees, line numbers, SQL, CLI flags, stack traces | **Required on every response** |
-| **`technical`** | Building, testing & debugging code/infra | Files, folders, tables, queries, ports, flags, diffs, tests, timings | Plain CS & engineering verbs | Measurements & types | Marketing filler & academic word-slop | **Required on every response** |
+| **`strategic`** | Goal-focused truth & `Problem / Answer / What's Next` | **`6` nouns**: `Goal`, `Desire`, `Reality`, `Quarantine`, `Gap`, **`Homeostasis`** *(+ target names & counts)* | **`6` verbs**: `is`, `has` *(sets)* · `run`, `wait`, `fault`, `halt` *(control)* | **`0`** | `CRUD`, machines, containers, ports, capabilities, code, **all filenames**, **all adjectives** | **Required** |
+| **`operational`** | Moving items across machines & human frontends | Strategic `6` + `Frontend` *(Text, CLI, Web, Mail)*, `Engine`, `Extract`, `Transform`, `Load`, `Sandbox`, `Tunnel`, `Queue`, `Hold`, `Backup`, `Human`, `Worker` | Strategic `6` + **`CRUD` (`create`, `read`, `update`, `delete`)** + **`check`** | **`0` decorative** | **All filenames**, file trees, line numbers, SQL, CLI flags, stack traces | **Required** |
+| **`technical`** | Building, testing & debugging code/infra | Files, folders, tables, queries, ports, flags, diffs, tests, timings | Plain CS & engineering verbs | Measurements & types | Marketing filler & academic word-slop | **Required** |
 
-### Core `project` Mode Rules
-- **`Quarantine` Ingress**: Every non-destructive outside item enters `Quarantine` first until `Human` promotes verified items into `Reality` (split in `operational` into `Queue` for ready candidates and `Hold` for mistake-products).
-- **Side `Goal` vs. `Homeostasis`**: Conditions allowing one more safe step while unmet are separate `Goal`s (`Gap > 0`); stop-the-line safety limits live in `operational` `Homeostasis` and flip `strategic` state to `wait` or `fault`.
+### Core `strategic` Focus & Isolation Rules
+- **Sub-Goal Focus Rule**: Strategic responses **do not** need to repeat `Desire`, `Reality`, and `Gap` on every report; state only the Strategic nouns relevant to the `Goal` or sub-goal in focus (such as `Homeostasis`, `Collection Engine`, or `Persistence`).
+- **`Homeostasis` in Strategic**: Operational health, resource floors, and runtime stability surface at the Strategic level strictly through **`Homeostasis`** (`Homeostasis is run`, `Homeostasis has fault`, `Homeostasis is in wait`) without leaking technical nouns.
+- **`Quarantine` Ingress**: Non-destructive outside items enter `Quarantine` first until `Human` promotes verified items into `Reality`.
 
 ---
 
-## 4. Critique Monitoring & Problem Triage Ledger (`Surface -> Group -> Triage`)
+## 4. Operational -> Strategic Push/Pull Pipeline (`Problem / Answer / What's Next`)
 
-### Why Critiques Must Feed a Persistent Problem List
-A human operator holds the vision/idea, so underlying structural, operational, and code flaws stay hidden if `strategic` summaries only report one top headline problem. Requiring a **`Critique` at the end of every `strategic`, `operational`, and `technical` response** turns daily execution into a continuous problem sensor.
+Operational execution and Strategic reporting run in separate agent contexts:
 
-Every new problem surfaced in a `Critique` is recorded in the project's **`problems.json` / `PROBLEMS.md` ledger** with three triage fields:
-1. **Level (`pov`)**: `strategic`, `operational`, or `technical`.
-2. **Return Tier (`return_tier`)**:
-   - **`extravagant`**: High-leverage fix (unlocks major speed, safety, or gap reduction, or stops a rule-breaking failure).
-   - **`moderate`**: Worth fixing in normal course once high-leverage items clear.
-   - **`diminishing`**: Low return / nitpick — explicitly parked so execution keeps stepping instead of stalling.
-3. **Conjoining Group (`cluster_id` / `conjoins_with`)**: Links multiple surface problems across levels that share **one root cause**, allowing a single fix to resolve several problems at once.
+1. **Operational Push (`pov ops-push`)**: Operational agents fix problems and push structured updates into `<project>/runtime/reports/ops_inbox.jsonl` (linking `problem_id`, `component`, resulting state, and remaining blocker).
+2. **Strategic Pull (`pov ops-pull` -> `strategic-pov` Agent)**: A dedicated `strategic-pov` agent pulls the operational queue and translates it into a zero-technical **3-part Strategic brief**:
+   - **`Problem`**: Which `Goal` or `Homeostasis` target had `fault`, `wait`, or `Gap`.
+   - **`Answer`**: What state changed (`Homeostasis is run`, `Reality has N`, `Gap is N`).
+   - **`What's Next`**: Which `Goal` or `Homeostasis` target runs or waits next.
+   - **`Critique`**: Top remaining Strategic risk (`extravagant` return tier first).
 
-```json
-{
-  "id": "P-014",
-  "pov": "operational",
-  "problem": "Per-row database commits slow batch loads and inflate telemetry latency",
-  "return_tier": "extravagant",
-  "cluster_id": "sqlite-connection-churn",
-  "conjoins_with": ["P-011", "P-013"],
-  "status": "open"
-}
+---
+
+## 5. Component-Headed Hierarchical Unordered-List Problem Map (`PROBLEMS.md`)
+
+All problems discovered in execution, critiques, or open discussion are stored in `PROBLEMS.json` and rendered into `PROBLEMS.md` as a **component-headed nested unordered list**:
+
+- Top-level Markdown headers name each system part (`## Collection Engine`, `## Intelligence Engine`, `## Subject Engine`, `## Homeostasis`, `## Persistence`).
+- Parent problems sit as top-level unordered bullets (`- ...`) under their component header.
+- Granular sub-problems discovered while facing a parent problem nest as indented sub-lists (`  - ...`) directly under that parent bullet, tagging return tier (`extravagant`, `moderate`, `diminishing`) and conjoining clusters.
+
+```markdown
+## Collection Engine
+- **`P-005`** [`moderate` · `open`]: Frontend layout looks gross during daily review.
+  - **`P-006`** [`moderate` · `open`]: Queue cards crowd metadata and controls into dense blocks.
+  - **`P-007`** [`diminishing` · `open`]: Palette lacks contrast between Queue and Reality states.
 ```
 
 ---
 
-## 5. Enforcement: Mechanical Script + `policy-checker` AI (`Maker != Checker`)
+## 6. Enforcement: Noun-Adjacency Gate (`pov check-strategic`) + `policy-checker` AI
 
-When `mode == "open"`, enforcement is skipped completely. When `mode == "project"`:
+When `mode == "project"`, enforcement runs in two layers (`Maker != Checker`):
 
-1. **Working Agent (`Implementer`)**: Reads `state.json[conversation_id]` (`project` + `pov`), drafts the response, includes the closing `Critique`, and logs any newly discovered problem to the triage ledger.
-2. **Mechanical Gate *(Fast Script)***: Checks valid `state.json`, checks that a `Critique` block exists, and flags raw `.py`/`.sh`/`.db` path strings in `strategic` or `operational` text.
-3. **`policy-checker` Agent *(Separate Read-Only AI)***: Parses grammar in context (nouns vs. verbs vs. adjectives, altitude bleed, and whether the closing `Critique` names real problems + return tiers) and returns `{ "pass": true | false, "violations": [...], "rewrite": "..." }` (capped at `1` rewrite pass on a fast lightweight model).
+1. **Noun-Adjacency Token Gate (`pov check-strategic`)**:
+   - Scans token windows around Strategic verbs (`is`, `has`, `run`, `wait`, `fault`, `halt`) and Strategic nouns (`Goal`, `Desire`, `Reality`, `Quarantine`, `Gap`, `Homeostasis`) across the **entire** Strategic text.
+   - Any unauthorized noun or adjective (such as `capability`, `rootless`, `torrent`, `container`) adjacent to an allowed verb/noun or anywhere in Strategic output is immediately flagged with its exact adjacency window and pruned or denied.
+2. **`policy-checker` Read-Only AI**:
+   - Verifies contextual grammar, sub-goal focus, and closing `Critique` compliance (`1` rewrite pass cap on a lightweight model).
 
 ---
 
-## 6. Self-Critiques *(Conditions That Break This Policy)*
+## 7. Self-Critiques *(Conditions That Break This Policy)*
 
-1. **Problem-List Flood (`1,000` Untriaged Items)**:
-   - Logging every critique without grouping turns the problem list into a new unreadable wall.
-   - **Bound**: Group related symptoms under shared `cluster_id`s (`conjoining problems`) and filter the default view to `status == "open"` + `return_tier == "extravagant"`.
-2. **Checker Overhead on Simple Project Steps**:
-   - Calling a second agent can add latency; keep `policy-checker` read-only on a fast model with a `1`-pass cap, and bypass it completely in `open` mode.
+1. **Nested List Sprawl**:
+   - Deeply nested sub-lists can hide `extravagant` blockers under cosmetic parent items; keep a top summary count of open `extravagant` items and group shared root causes via `cluster`.
+2. **Over-Pruning Target Names**:
+   - Strict token allowlists can reject valid component names (`Collection Engine`, `Project X`) unless registered target names are masked as single proper-noun tokens before checking verb/noun adjacency.
