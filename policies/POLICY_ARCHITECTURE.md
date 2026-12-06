@@ -1,22 +1,26 @@
 # Policy Architecture
 
-Policies are organized into **five explicit domains** so rules stay visible and never pile up inside a single catch-all bucket.
+Policies are organized into **five explicit domains** so rules stay visible and never pile up inside a single catch-all bucket:
 
-```text
-  POLICY ARCHITECTURE (What Each Policy Domain Governs)
-  ├── 1. Language Policies        ──► Words, verbosity tiers, templates, reports
-  ├── 2. Boundary Policies        ──► Product <-> Machine walls, routes, isolation
-  ├── 3. Truth & Custody Policies ──► Desire/Reality integrity, Zero Trust, Zero Loss
-  ├── 4. Continuity Policies      ──► Hygiene, resource limits, pace, stagnation
-  └── 5. Proof & Critique Policies ──► Route-indexed checks, self-critiques, reports
-```
+- Policy Architecture (five governing domains)
+  - 1. Language Policies
+    - Governs words, verbosity tiers, two-primitive maps, templates, and reports.
+  - 2. Boundary Policies
+    - Governs `Product <-> Machine` walls, routes, and domain-free core isolation.
+  - 3. Truth & Custody Policies
+    - Governs `Desire` and `Reality` integrity, Zero Trust, Quarantine, and custody.
+  - 4. Continuity Policies
+    - Governs input hygiene, resource floors, pace, and stagnation escapes.
+  - 5. Proof & Critique Policies
+    - Governs route-indexed checks, self-critiques, and reporting.
 
 ---
 
 ## 1. Language & Clarity Policies
 - **Tiered Verbosity**: Match verb count to the medium — `Loose` in chat, `Medium-High (24 verbs)` in general docs, `Atomic (9 verbs)` in core rules/templates, and `1 Verb (is)` for pure definitions.
 - **Plain Modifiers**: Prefer concrete nouns and basic state adjectives (`new`, `old`, `open`, `closed`, `empty`, `full`, `valid`, `invalid`, `held`, `pending`, `stale`, `fresh`, `local`, `remote`); block filler adverbs and academic word-slop.
-- **Map Readability**: Keep plain-text maps `<= 80` columns and keep doc bullets to one clear sentence per line.
+- **Open Conversation vs. Map Standard**: Keep `open` architectural conversations in normal natural prose; apply **Structure Maps** and **Workflow Maps** strictly when rendering maps, topologies, or problem lists (never turning normal chat into rigid bullet trees).
+- **Two-Primitive Map Standard *(Maps & Problem Lists Only)***: Limit every map and problem list to two plain-text primitives that need zero external parsers — **Structure Maps** (`2`-space nested `-` unordered lists capped at `4` indent levels; start a new root bullet to zoom deeper) and **Workflow Maps** (single-line `A -> B -> C` arrow chains with inline tail loop exits like `Check -> Run -> (Gap > 0: repeat | Gap = 0: stop)`), with **zero Mermaid diagrams, zero 2D ASCII boxes, and zero multi-column map tables** (`<= 80` columns in `.txt` and one sentence per bullet).
 
 ---
 

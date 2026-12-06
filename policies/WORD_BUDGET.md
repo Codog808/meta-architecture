@@ -2,12 +2,18 @@
 
 ## 1. Four Verbosity Tiers
 
-| Tier | Verb Count | When to Use | Allowed Verbs |
-| :--- | :--- | :--- | :--- |
-| **Tier 0 — Equation Floor** | **`1`** | Core ontology & pure definitions (`A = B`) | `is` |
-| **Tier 1 — Atomic `ISA`** | **`9`** | System rules, machine cards & architecture specs | `is`, `has`, `set`, `get`, `send`, `hold`, `check`, `run`, `stop` |
-| **Tier 2 — Medium-High** | **`24`** | General `.txt`/`.md` documentation & reports | Tier 1 + `read`, `write`, `find`, `match`, `add`, `remove`, `start`, `wait`, `save`, `tag`, `block`, `pass`, `fail`, `fix`, `update` |
-| **Tier 3 — Loose** | **Open** | Natural conversation & exploratory design | Plain everyday verbs preferred; zero jargon |
+- Verbosity Tiers (`Tier 0 -> Tier 1 -> Tier 2 -> Tier 3`)
+  - Tier 0 — Equation Floor (`1` verb)
+    - Use for core ontology and pure definitions (`A = B`).
+    - Allowed verb: `is`.
+  - Tier 1 — Atomic `ISA` (`9` verbs)
+    - Use for system rules, machine cards, and architecture specs.
+    - Allowed verbs: `is`, `has`, `set`, `get`, `send`, `hold`, `check`, `run`, `stop`.
+  - Tier 2 — Medium-High (`24` verbs)
+    - Use for general `.txt` and `.md` documentation and reports.
+    - Allowed verbs: Tier 1 + `read`, `write`, `find`, `match`, `add`, `remove`, `start`, `wait`, `save`, `tag`, `block`, `pass`, `fail`, `fix`, `update`.
+  - Tier 3 — Loose (`open` verbs)
+    - Use for natural conversation and exploratory design with zero jargon.
 
 ### The `3 x 3` Atomic Verb Grid (`Tier 1`)
 - **Structure *(What exists)***: `is` *(identity/state)* · `has` *(parts/ownership)* · `set` *(define/wall/write)*
