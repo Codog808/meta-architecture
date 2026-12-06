@@ -1,0 +1,17 @@
+{
+  "default_pov": "operational",
+  "conversations": {
+    "example-strategic-conversation-id": {
+      "pov": "strategic",
+      "updated_at": "2026-12-06T00:00:00Z"
+    },
+    "example-operational-conversation-id": {
+      "pov": "operational",
+      "updated_at": "2026-12-06T00:00:00Z"
+    },
+    "example-technical-conversation-id": {
+      "pov": "technical",
+      "updated_at": "2026-12-06T00:00:00Z"
+    }
+  }
+}
