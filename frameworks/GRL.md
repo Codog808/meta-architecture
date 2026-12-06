@@ -36,9 +36,9 @@ Recursion splits cleanly along two distinct axes so *what* is being completed ne
 
 ## 3. `Product <-> Machine` Reframing & Wall Standards
 
-Instead of inventing deep layer names or drawing 2D box diagrams, every map (and **only** maps or problem lists — normal open conversation stays in plain prose) uses **two plain-text primitives**:
-- **Structure Map (`2-Space Nested Unordered List`)**: `-` bullets indented by `2` spaces (`Root -> Branch -> Item -> Detail`, capped at `4` indent levels; start a new root bullet to zoom deeper).
-- **Workflow Map (`Inline Arrow Chain`)**: Single-line `A -> B -> C` chains nested under bullets to show sequence, branching, and loop exits (`Check -> Run -> (Gap > 0: repeat | Gap = 0: stop)`), with **zero Mermaid, zero 2D ASCII boxes, and zero multi-column map tables**.
+Every map or problem backlog (while normal `open` conversation stays in plain prose) permits **only two conventional plain-text notations**:
+- **Nested Unordered List (`Indented Bullet Hierarchy`)**: `-` bullets indented by `2` spaces (`Root -> Branch -> Item -> Detail`, max depth `4`; start a new root item to zoom deeper) for static containment, ownership, and backlogs.
+- **Directed Pipeline Notation (`Inline Dataflow / State-Transition Chain`)**: Single-line `Source -> Stage -> Sink` chains with inline `(Condition: BranchA | BranchB)` guards (`Check -> Run -> (Gap > 0: repeat | Gap = 0: stop)`) for sequential workflows and loops.
 - **Paired Reframing**: `Product` comes from `Sub-Products`, `Machine` comes from `Sub-Machines`, and routes read `Product > Machine > Sub-Machine`.
 
 Zoom into any `Machine`, and its `Sub-Product` becomes the **new `Product`** built by its `Sub-Machines`, stopping at an atomic **Real Machine** (a concrete tool that needs no inner map).

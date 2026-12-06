@@ -19,8 +19,10 @@ Policies are organized into **five explicit domains** so rules stay visible and 
 ## 1. Language & Clarity Policies
 - **Tiered Verbosity**: Match verb count to the medium — `Loose` in chat, `Medium-High (24 verbs)` in general docs, `Atomic (9 verbs)` in core rules/templates, and `1 Verb (is)` for pure definitions.
 - **Plain Modifiers**: Prefer concrete nouns and basic state adjectives (`new`, `old`, `open`, `closed`, `empty`, `full`, `valid`, `invalid`, `held`, `pending`, `stale`, `fresh`, `local`, `remote`); block filler adverbs and academic word-slop.
-- **Open Conversation vs. Map Standard**: Keep `open` architectural conversations in normal natural prose; apply **Structure Maps** and **Workflow Maps** strictly when rendering maps, topologies, or problem lists (never turning normal chat into rigid bullet trees).
-- **Two-Primitive Map Standard *(Maps & Problem Lists Only)***: Limit every map and problem list to two plain-text primitives that need zero external parsers — **Structure Maps** (`2`-space nested `-` unordered lists capped at `4` indent levels; start a new root bullet to zoom deeper) and **Workflow Maps** (single-line `A -> B -> C` arrow chains with inline tail loop exits like `Check -> Run -> (Gap > 0: repeat | Gap = 0: stop)`), with **zero Mermaid diagrams, zero 2D ASCII boxes, and zero multi-column map tables** (`<= 80` columns in `.txt` and one sentence per bullet).
+- **Open Conversation vs. Map Scope**: Keep `open` architectural conversations in normal natural prose; apply formal map notations only when rendering maps, topologies, rosters, or problem backlogs.
+- **Map Notation Allowlist *(Maps & Backlogs Only)***: All system topologies, network maps, hardware rosters, and problem backlogs permit **only** two conventional plain-text notations (`<= 80` columns in `.txt` and one sentence per bullet):
+  - **Nested Unordered Lists** (`2`-space indented `-` bullet hierarchies, max depth `4`; start a new root item to zoom deeper) for static taxonomy, containment, ownership, and backlogs.
+  - **Directed Pipeline Notation** (single-line `Source -> Stage -> Sink` chains with inline `(Condition: BranchA | BranchB)` guards) for sequential dataflow, control loops, and state transitions.
 
 ---
 
