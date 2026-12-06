@@ -15,6 +15,7 @@ Conversations lose focus when strategic goals, operational flows, and technical 
 | **`technical`** | Building, testing, and debugging code and infrastructure | Files, directories, tables, queries, ports, flags, diffs, tests, timings | Plain computer-science and engineering verbs | Measurements & types | Marketing filler and academic word-slop |
 
 ### Core State Rules
+- **Mandatory Closing `Critique`**: Every operating response (`operational` — and `strategic` / `technical` plans or actions) must close with a concise **`Critique`** section naming the sharpest condition that could break a rule or the system (or stating diminishing returns so execution keeps stepping); `policy-checker` fails any operating response missing its closing `Critique`.
 - **`Quarantine` Ingress**: Every non-destructive outside item enters `Quarantine` first until `Human` promotes verified items into `Reality` (split in `operational` into `Queue` for ready candidates and `Hold` for mistake-products).
 - **Side `Goal` vs. `Homeostasis`**: Conditions allowing one more safe step while unmet are separate `Goal`s (`Gap > 0`); stop-the-line safety limits live in `operational` `Homeostasis` and flip `strategic` state to `wait` or `fault`.
 
@@ -80,7 +81,8 @@ Each workspace or agent host keeps a single `state.json` file mapping each `conv
     "violations": [
       "Adjective used: 'canonical'",
       "CRUD verb used in strategic POV: 'create'",
-      "Filename leaked in strategic POV: 'collector.db'"
+      "Filename leaked in strategic POV: 'collector.db'",
+      "Missing required closing Critique section"
     ],
     "rewrite": "Project_X: Goal is Gap = 0. Desire has 100. Reality has 25. Quarantine has 10. Gap is 75. State is run."
   }
