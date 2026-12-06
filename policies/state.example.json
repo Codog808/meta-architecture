@@ -1,15 +1,27 @@
 {
-  "default_pov": "operational",
+  "default_mode": "open",
   "conversations": {
-    "example-strategic-conversation-id": {
+    "example-open-thinking-chat": {
+      "mode": "open",
+      "project": null,
+      "pov": null,
+      "updated_at": "2026-12-06T00:00:00Z"
+    },
+    "example-project-strategic-chat": {
+      "mode": "project",
+      "project": "Project_X",
       "pov": "strategic",
       "updated_at": "2026-12-06T00:00:00Z"
     },
-    "example-operational-conversation-id": {
+    "example-project-operational-chat": {
+      "mode": "project",
+      "project": "Project_X",
       "pov": "operational",
       "updated_at": "2026-12-06T00:00:00Z"
     },
-    "example-technical-conversation-id": {
+    "example-project-technical-chat": {
+      "mode": "project",
+      "project": "Project_X",
       "pov": "technical",
       "updated_at": "2026-12-06T00:00:00Z"
     }

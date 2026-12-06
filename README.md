@@ -41,7 +41,7 @@ A domain-agnostic study of **frameworks**, **policies**, and **foundational refe
   - [REMEMBRANCE_OF_IS.md](frameworks/REMEMBRANCE_OF_IS.md) — `is` (`=`) as pure substitution, ground nouns as primitives, and `Rule = Condition -> (Pass | Hold)`.
 - **`policies/`** — Practical rules for language, boundaries, trust, and testing:
   - [POLICY_ARCHITECTURE.md](policies/POLICY_ARCHITECTURE.md) — Five clear policy domains (Language, Boundaries & Reuse, Truth & Zero-Loss, Continuity Guards, Black-Box Proof).
-  - [POV_SWITCH.md](policies/POV_SWITCH.md) — Three viewpoint states (`strategic`, `operational`, `technical`), per-conversation `state.json` switching (`state.example.json`), and separate `policy-checker` AI linguistic enforcement.
+  - [POV_SWITCH.md](policies/POV_SWITCH.md) — `open` vs. `project` focus modes, `state.json` switching across `strategic`, `operational`, and `technical` POVs, all-level `Critique` problem triage (`extravagant` vs. `diminishing` + conjoining clusters), and `policy-checker` AI validation.
   - [WORD_BUDGET.md](policies/WORD_BUDGET.md) — Four verbosity tiers (`Loose`, `24-Verb`, `9-Verb Atomic`, `1-Verb is`), plain adjectives, and fixed definition cards.
 - **`references/`** — Intellectual lineage and primary reading:
   - [AUTHORS_AND_READING.txt](references/AUTHORS_AND_READING.txt) — Cybernetics, `OODA`, Computability & Halting, Structured Design, Information Hiding, and Second-Order Observation.
