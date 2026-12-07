@@ -44,8 +44,9 @@ A single `state.json` file maps each `conversation_id` (human chat or dedicated 
 ```
 
 ### Switch Commands
-- **Enter / Switch Project POV**: `pov focus <project> <strategic|operational|technical>` (or `pov set <strategic|operational|technical>`).
-- **Exit Back to Open Thinking**: `pov open` — sets `mode: "open"` immediately.
+- **Enter / Switch Project or Component POV**: `pov focus <project> <strategic|operational|technical> [--component "<Component>"]` (locks that chat to one component and blocks sibling-engine edits via `PreToolUse`).
+- **Claim Active Work (`in_progress`)**: `pov problem start <P-ID> [--note "..."]` marks the item `in_progress` in `PROBLEMS.md` and appends an `OPS-*` work notice to `ops_inbox.jsonl`.
+- **Exit Back to Open Thinking (With Coordinator Auto-Sync)**: `pov open [--coordinator <project>]` — sets `mode: "open"` immediately; with `--coordinator`, `PreInvocation` automatically injects `[COORDINATOR SYNC]` whenever any component chat adds, starts, or solves problems.
 
 ---
 
