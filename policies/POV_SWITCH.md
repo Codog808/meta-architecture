@@ -4,12 +4,12 @@
 
 Strict vocabulary limits during open design kill critical thinking, while running an active project without boundaries causes context sprawl. Conversations separate into **two modes**:
 
-1. **`open` Mode *(Default — Critical Thinking & Architecture Design)***:
-   - Used when exploring ideas, questioning assumptions, or designing frameworks outside project execution.
-   - **Rules Applied**: **None** — natural language, open debate, and zero `policy-checker` overhead.
-2. **`project` Mode *(Active Execution — `strategic` | `operational` | `technical`)***:
-   - Engaged when running, fixing, testing, or reporting on an active project (typically segmented across dedicated Operational and Strategic agents while design chat stays `open`).
-   - **Rules Applied**: Strict `pov` vocabulary ceiling, noun-adjacency enforcement, **mandatory closing `Critique` at every level**, component-nested **Problem Map (`PROBLEMS.md`)**, and **`policy-checker` validation**.
+1. **`open` Mode *(Default — Read & Plan Only · Coordinator)***:
+   - Used for critical thinking, architecture design, problem triage, and delegating execution to SMEs.
+   - **Rules Applied**: Natural language with zero `policy-checker` overhead, **hard-locked to Read & Plan Only** (`PreToolUse` blocks all code, config, container, and git mutations; execution must delegate to component SMEs).
+2. **`project` Mode *(Active Project — `strategic` | `operational` | `technical`)***:
+   - **`project:strategic`** *(Coordinator switches between `open` and `project:strategic`, staying `open` by default)*: **Hard-locked to Read & Plan Only** PLUS `6`-noun / `6`-verb Strategic vocabulary ceiling and `policy-checker` validation.
+   - **`project:operational` & `project:technical`** *(Component SMEs on `TEAMWORK_BOARD.md`)*: May execute inside their assigned `--component` wall (`ce-sme`, `ie-sme`, `se-sme`) while `PreToolUse` blocks sibling-engine edits.
 
 ---
 
@@ -67,16 +67,13 @@ When `mode == "project"`, **every response** obeys its row below and ends with a
 
 ---
 
-## 4. Operational -> Strategic Push/Pull Pipeline (`Problem / Answer / What's Next`)
+## 4. Shared SME Teamwork Board (`TEAMWORK_BOARD.md`) & Coordinator Delegation
 
-Operational execution and Strategic reporting run in separate agent contexts:
+The **Coordinator** holds `open` (default) and switches into `project:strategic` on demand — never touching code in either mode. All implementation and runtime execution route to component SMEs living on the shared Teamwork Board:
 
-1. **Operational Push (`pov ops-push`)**: Operational agents fix problems and push structured updates into `<project>/runtime/reports/ops_inbox.jsonl` (linking `problem_id`, `component`, resulting state, and remaining blocker).
-2. **Strategic Pull (`pov ops-pull` -> `strategic-pov` Agent)**: A dedicated `strategic-pov` agent pulls the operational queue and translates it into a zero-technical **3-part Strategic brief**:
-   - **`Problem`**: Which `Goal` or `Homeostasis` target had `fault`, `wait`, or `Gap`.
-   - **`Answer`**: What state changed (`Homeostasis is run`, `Reality has N`, `Gap is N`).
-   - **`What's Next`**: Which `Goal` or `Homeostasis` target runs or waits next.
-   - **`Critique`**: Top remaining Strategic risk (`extravagant` return tier first).
+1. **Shared Board (`pov board show` / `pov board post` -> `TEAMWORK_BOARD.md`)**: Coordinator, `ce-sme`, `ie-sme`, and `se-sme` post structured updates on one shared board file (`teamwork_board.jsonl` + `TEAMWORK_BOARD.md`), auto-injected by `PreInvocation` so Coordinator and SMEs share live context.
+2. **Operational Push (`pov ops-push` / `pov problem start`)**: Component SMEs claim problems, execute fixes inside their assigned directory wall, and push updates to `ops_inbox.jsonl` and `TEAMWORK_BOARD.md`.
+3. **Strategic Synthesis (`Coordinator` in `project:strategic` + `pov problem overview`)**: Coordinator pulls `ops_inbox.jsonl` and emits a zero-technical **3-part Strategic brief** (`Problem` / `Answer` / `What's Next` + `Critique`) without needing a separate `strategic-pov` subagent.
 
 ---
 
