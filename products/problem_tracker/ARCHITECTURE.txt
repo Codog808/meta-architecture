@@ -22,14 +22,16 @@ Meta-Architecture > Problem Tracker Architecture
       - Outputs: Validated problem list, persisted JSON ledgers, ops notices
   - Triage & Conjoiner
     - Ranks each problem by objective GRL impact tier across extravagant,
-      moderate, and diminishing return classes.
+      moderate, and diminishing return classes and assigns branch lanes
+      across active development, standing storage homeostasis, and parked work.
     - Groups shared root-cause symptoms under cluster slugs and conjoined IDs
       so one structural fix closes multiple downstream symptoms.
-      - Inputs: Raw critique title, proposed fix, return tier, parent ID
-      - Outputs: Ranked problem entry, inherited component scope, cluster links
+      - Inputs: Raw critique title, proposed fix, return tier, branch, parent ID
+      - Outputs: Ranked problem entry, inherited component scope, branch lane
   - Active/Solved/Pinned Renderer
-    - Writes active open and in-progress problems with causal chains and pinned
-      plan references into the active problem map.
+    - Writes foreground active-development problems by component while isolating
+      standing storage-homeostasis sensors and side-parked meta or packaging
+      items into dedicated bottom sections of the active problem map.
     - Moves solved and halted problems out of the active map into the archive
       map while rendering pure Strategic problem overviews.
       - Inputs: Persisted problem records, causal chains, project metadata

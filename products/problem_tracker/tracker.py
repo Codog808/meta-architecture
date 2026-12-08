@@ -16,6 +16,7 @@ DEFAULT_WORKSPACE_ROOT = pathlib.Path(os.environ.get("POV_WORKSPACE_ROOT", str(p
 VALID_POVS = ("strategic", "operational", "technical")
 VALID_TIERS = ("extravagant", "moderate", "diminishing")
 VALID_STATUSES = ("open", "in_progress", "solved", "unsolvable_halted")
+VALID_BRANCHES = ("active_dev", "storage_homeostasis", "parked_side")
 
 DEFAULT_COMPONENT_ORDER = [
     "Homeostasis",
@@ -200,6 +201,23 @@ def _build_component_sections(
     return seen_comps, roots_by_comp, children_map
 
 
+def _build_flat_branch_roots(
+    subset: list[dict[str, Any]],
+) -> tuple[list[dict[str, Any]], dict[str, list[dict[str, Any]]]]:
+    tier_rank = {"extravagant": 0, "moderate": 1, "diminishing": 2}
+    by_id = {x["id"]: x for x in subset}
+    children_map: dict[str, list[dict[str, Any]]] = {}
+    roots: list[dict[str, Any]] = []
+    ordered = sorted(subset, key=lambda x: (tier_rank.get(x.get("return_tier", "moderate"), 9), x["id"]))
+    for it in ordered:
+        parent_id = (it.get("parent_id") or "").strip()
+        if parent_id and parent_id in by_id:
+            children_map.setdefault(parent_id, []).append(it)
+        else:
+            roots.append(it)
+    return roots, children_map
+
+
 def save_problems(
     project: str,
     items: list[dict[str, Any]],
@@ -214,6 +232,10 @@ def save_problems(
 
     open_items = [x for x in items if x.get("status") in ("open", "in_progress")]
     closed_items = [x for x in items if x.get("status") not in ("open", "in_progress")]
+    active_dev_items = [x for x in open_items if (x.get("branch") or "active_dev") == "active_dev"]
+    storage_hom_items = [x for x in open_items if x.get("branch") == "storage_homeostasis"]
+    parked_side_items = [x for x in open_items if x.get("branch") == "parked_side"]
+
     extrav_n = sum(1 for x in open_items if x.get("return_tier") == "extravagant")
     mod_n = sum(1 for x in open_items if x.get("return_tier") == "moderate")
     dim_n = sum(1 for x in open_items if x.get("return_tier") == "diminishing")
@@ -244,24 +266,62 @@ def save_problems(
         except Exception:
             pass
 
+    branch_summary = ""
+    if storage_hom_items or parked_side_items:
+        branch_summary = (
+            f", `{len(active_dev_items)}` `active_dev`, "
+            f"`{len(storage_hom_items)}` `storage_homeostasis`, "
+            f"`{len(parked_side_items)}` `parked_side`"
+        )
     pinned_note = f", `{pinned_n}` `pinned` on `BOARD.md`" if pinned_n else ""
-    open_comps, open_roots, open_children = _build_component_sections(open_items, comp_order)
+    open_comps, open_roots, open_children = _build_component_sections(active_dev_items, comp_order)
     lines = [
         f"# Open Problem & Critique Map (`{project}`)",
         "",
-        f"- **Open Triage Summary**: `{extrav_n}` `extravagant`, `{mod_n}` `moderate`, `{dim_n}` `diminishing` (`{ready_n}` `fix-ready`, `{no_sol_n}` `needs-solution`{pinned_note}; `{len(closed_items)}` archived in `SOLVED_PROBLEMS.md`).",
+        f"- **Open Triage Summary**: `{extrav_n}` `extravagant`, `{mod_n}` `moderate`, `{dim_n}` `diminishing` (`{ready_n}` `fix-ready`, `{no_sol_n}` `needs-solution`{branch_summary}{pinned_note}; `{len(closed_items)}` archived in `SOLVED_PROBLEMS.md`).",
         *header_bullets,
         "",
         *chain_lines,
     ]
     if not open_comps:
-        lines.extend(["## Homeostasis", "", "- Zero open problems.", ""])
+        lines.extend(["## Homeostasis", "", "- Zero open foreground problems.", ""])
     else:
         for comp in open_comps:
             lines.extend([f"## {comp}", ""])
             for root_it in open_roots[comp]:
                 lines.extend(_render_problem_bullet(root_it, open_children, depth=0))
             lines.append("")
+
+    if storage_hom_items:
+        lines.extend(["## Standing Branch: Storage Homeostasis (Intelligence Engine · Backgrounded)", ""])
+        sh_note = str(meta.get("storage_homeostasis_note") or "").strip()
+        if not sh_note and (proj_dir / "STORAGE_RUNWAY.md").exists():
+            sh_note = "- **Standing Background Scope**: Monitored in the background by `Intelligence Engine` against [STORAGE_RUNWAY.md](STORAGE_RUNWAY.md) thresholds until `gap = 0` while foreground engineering proceeds uninterrupted."
+        if sh_note:
+            if not sh_note.startswith("- "):
+                sh_note = f"- {sh_note}"
+            if not sh_note.endswith("."):
+                sh_note += "."
+            lines.append(sh_note)
+        sh_roots, sh_children = _build_flat_branch_roots(storage_hom_items)
+        for root_it in sh_roots:
+            lines.extend(_render_problem_bullet(root_it, sh_children, depth=0))
+        lines.append("")
+
+    if parked_side_items:
+        lines.extend(["## Side-Parked & Pinned Meta/Packaging", ""])
+        ps_note = str(meta.get("parked_side_note") or "").strip()
+        if ps_note:
+            if not ps_note.startswith("- "):
+                ps_note = f"- {ps_note}"
+            if not ps_note.endswith("."):
+                ps_note += "."
+            lines.append(ps_note)
+        ps_roots, ps_children = _build_flat_branch_roots(parked_side_items)
+        for root_it in ps_roots:
+            lines.extend(_render_problem_bullet(root_it, ps_children, depth=0))
+        lines.append("")
+
     md_path.write_text("\n".join(lines), encoding="utf-8")
 
     closed_comps, closed_roots, closed_children = _build_component_sections(closed_items, comp_order)
@@ -437,6 +497,7 @@ def register_problem_parser(sub: Any, default_project: str = "") -> Any:
     pa.add_argument("--title", required=True)
     pa.add_argument("--solution", default="", help="Optional known fix; omit when problem has no solution yet")
     pa.add_argument("--pinned-plan", default="", help="Optional pinned plan ID on BOARD.md (e.g. PLAN-007)")
+    pa.add_argument("--branch", choices=VALID_BRANCHES, default="active_dev", help="Problem branch lane")
     pa.add_argument("--s-noun", default="Homeostasis", choices=("Goal", "Desire", "Reality", "Quarantine", "Gap", "Homeostasis"))
     pa.add_argument("--s-state", default="wait", choices=("run", "wait", "fault", "halt"))
 
@@ -447,6 +508,7 @@ def register_problem_parser(sub: Any, default_project: str = "") -> Any:
     pl.add_argument("--project", default=default_project, required=not bool(default_project))
     pl.add_argument("--component", default=None)
     pl.add_argument("--tier", choices=VALID_TIERS, default=None)
+    pl.add_argument("--branch", choices=VALID_BRANCHES, default=None)
 
     ps = psub.add_parser("solve", help="Mark a problem solved or unsolvable_halted")
     ps.add_argument("problem_id")
@@ -511,6 +573,8 @@ def handle_problem_cmd(args: argparse.Namespace, workspace_root: pathlib.Path = 
         }
         if getattr(args, "pinned_plan", "").strip():
             rec["pinned_plan"] = args.pinned_plan.strip()
+        if getattr(args, "branch", "active_dev") != "active_dev":
+            rec["branch"] = args.branch
         items.append(rec)
         jp, mp = save_problems(args.project, items, workspace_root)
         print(json.dumps({"added": rec, "ledger_json": str(jp), "ledger_md": str(mp)}, indent=2))
@@ -522,6 +586,7 @@ def handle_problem_cmd(args: argparse.Namespace, workspace_root: pathlib.Path = 
             if x["status"] in ("open", "in_progress")
             and (args.tier is None or x["return_tier"] == args.tier)
             and (args.component is None or x.get("component") == args.component)
+            and (getattr(args, "branch", None) is None or (x.get("branch") or "active_dev") == args.branch)
         ]
         print(json.dumps({"project": args.project, "open_count": len(rows), "problems": rows}, indent=2))
         return 0
