@@ -34,8 +34,9 @@ Meta-Architecture > Problem Tracker Architecture
       under Active Focus by component, pinned items under What Next (Pinned)
       by component, and solved or halted items in the permanent Solved Archive.
     - Preserves optional standing homeostasis and side-parked branch sections
-      for multi-branch projects and prints the current Ledger Version header in
-      both active and archive maps plus pure Strategic problem overviews.
+      for multi-branch projects, renders optional component taglines beneath
+      component headings, and prints the current Ledger Version header in both
+      active and archive maps plus pure Strategic problem overviews.
       - Inputs: Persisted problem records, revision metadata, project metadata
       - Outputs: Active problem map, solved problem archive, Strategic overview
   - Strategic Noun-Adjacency Gate

@@ -42,7 +42,7 @@ Earned Compartment Walls
 3. Active/Solved/Pinned Renderer
    - Owns deterministic three-lane Markdown generation for Active Focus, What
      Next (Pinned), Solved Archive, and Strategic overviews from Ledger Store
-     records with visible Ledger Version headers.
+     records with Ledger Version headers and per-component taglines.
 4. Strategic Noun-Adjacency Gate
    - Owns deterministic lexical verification of Strategic text using dynamic
      target discovery from project ledgers rather than hardcoded hobby lists.

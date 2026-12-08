@@ -261,6 +261,18 @@ def _build_flat_branch_roots(
     return roots, children_map
 
 
+def _format_tagline_bullet(comp: str, comp_taglines: dict[str, Any]) -> str | None:
+    raw = comp_taglines.get(comp)
+    if not isinstance(raw, str) or not raw.strip():
+        return None
+    text = raw.strip()
+    if not text.startswith("- **Tagline**:"):
+        text = f"- **Tagline**: {text}"
+    if not text.endswith("."):
+        text += "."
+    return text
+
+
 def save_problems(
     project: str,
     items: list[dict[str, Any]],
@@ -271,6 +283,7 @@ def save_problems(
     proj_dir = resolve_project_dir(project, workspace_root)
     meta = load_project_meta(project, workspace_root)
     comp_order = meta.get("component_order") if isinstance(meta.get("component_order"), list) else DEFAULT_COMPONENT_ORDER
+    comp_taglines = meta.get("component_taglines") if isinstance(meta.get("component_taglines"), dict) else {}
 
     prev_norm: str | None = None
     if j_path.exists():
@@ -404,6 +417,9 @@ def save_problems(
     else:
         for comp in open_comps:
             lines.extend([f"## {comp}", ""])
+            tagline_bullet = _format_tagline_bullet(comp, comp_taglines)
+            if tagline_bullet:
+                lines.append(tagline_bullet)
             for root_it in open_roots[comp]:
                 lines.extend(_render_problem_bullet(root_it, open_children, depth=0))
             lines.append("")
@@ -413,6 +429,9 @@ def save_problems(
         lines.extend(["## What Next (Pinned)", ""])
         for comp in wn_comps:
             lines.extend([f"## What Next: {comp}", ""])
+            tagline_bullet = _format_tagline_bullet(comp, comp_taglines)
+            if tagline_bullet:
+                lines.append(tagline_bullet)
             for root_it in wn_roots[comp]:
                 lines.extend(_render_problem_bullet(root_it, wn_children, depth=0))
             lines.append("")

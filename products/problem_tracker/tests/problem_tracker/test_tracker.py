@@ -345,6 +345,75 @@ class TestProblemTrackerRoutes(unittest.TestCase):
             self.assertEqual(len(open_items), 3)
             self.assertTrue(chk["pass"], msg=f"Strategic check failed: {chk}")
 
+    def test_component_taglines_rendered_under_active_and_what_next_headings(self) -> None:
+        """Route: Meta-Architecture > Problem Tracker > Active_Solved_Pinned_Renderer
+
+        Input: A project ledger with PROBLEM_META.json defining component_order and component_taglines across Active Focus and What Next (Pinned) compartments.
+        Output: PROBLEMS.md renders a single-sentence '- **Tagline**: <tagline>.' bullet directly beneath each matching '## <Component>' and '## What Next: <Component>' heading.
+        """
+        with tempfile.TemporaryDirectory() as tmp:
+            ws = pathlib.Path(tmp)
+            proj = ws / "tagline-proj"
+            proj.mkdir()
+            (proj / "PROBLEM_META.json").write_text(
+                json.dumps(
+                    {
+                        "component_order": ["Active Lane", "Deferred Hardware"],
+                        "component_taglines": {
+                            "Active Lane": "Keep foreground execution unblocked with verified changes",
+                            "Deferred Hardware": "Boot detached hardware nodes once physical units attach.",
+                        },
+                    },
+                    indent=2,
+                ),
+                encoding="utf-8",
+            )
+            items = [
+                {
+                    "id": "P-001",
+                    "project": "tagline-proj",
+                    "component": "Active Lane",
+                    "parent_id": "",
+                    "pov": "technical",
+                    "return_tier": "moderate",
+                    "cluster": "fg-task",
+                    "conjoins": [],
+                    "source": "critique",
+                    "title": "Active task",
+                    "solution": "Finish active task",
+                    "status": "open",
+                    "created_at": "2026-12-08T00:00:00Z",
+                    "resolution": "",
+                },
+                {
+                    "id": "P-002",
+                    "project": "tagline-proj",
+                    "component": "Deferred Hardware",
+                    "parent_id": "",
+                    "pov": "operational",
+                    "return_tier": "diminishing",
+                    "cluster": "hw-wait",
+                    "conjoins": [],
+                    "source": "execution",
+                    "title": "Hardware awaits attachment",
+                    "solution": "Attach hardware",
+                    "pinned_plan": "WHAT-NEXT-HW",
+                    "status": "open",
+                    "created_at": "2026-12-08T00:00:00Z",
+                    "resolution": "",
+                },
+            ]
+            tracker.save_problems("tagline-proj", items, ws)
+            md = (proj / "PROBLEMS.md").read_text(encoding="utf-8")
+            self.assertIn(
+                "## Active Lane\n\n- **Tagline**: Keep foreground execution unblocked with verified changes.\n- **`P-001`**",
+                md,
+            )
+            self.assertIn(
+                "## What Next: Deferred Hardware\n\n- **Tagline**: Boot detached hardware nodes once physical units attach.\n- **`P-002`**",
+                md,
+            )
+
 
 if __name__ == "__main__":
     unittest.main()
