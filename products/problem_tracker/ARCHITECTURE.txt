@@ -8,33 +8,35 @@ Meta-Architecture > Problem Tracker Architecture
     resolutions and deferred plans without Domain bleed.
 
 - Pipelines
-  - Critique -> Triage_And_Conjoiner -> Ledger_Store -> Active_And_Solved_Maps
+  - Critique -> Triage_And_Conjoiner -> Ledger_Store -> Revision_Log
+  - Ledger_Store -> Three_Lane_Renderer -> Active_And_Solved_Maps
   - Ledger_Store -> Strategic_Renderer -> Noun_Adjacency_Gate -> Overview_Doc
   - Worker_Claim -> Ledger_Store -> Ops_Inbox_Notice -> Coordinator_Sync
 
 - Compartments
   - Ledger Store
-    - Holds structured problem records, causal chains, and header cross-links
-      as single-source JSON state per target project.
+    - Holds structured problem records, causal chains, header cross-links, and
+      an append-only monotonic revision history log per target project.
     - Separates open, in-progress, solved, and halted status transitions with
-      UTC timestamps and parent-child lineage.
+      UTC timestamps, parent-child lineage, and change-gated revision bumps.
       - Inputs: Project identifier, problem mutations, causal chain records
-      - Outputs: Validated problem list, persisted JSON ledgers, ops notices
+      - Outputs: Validated problem list, JSON ledger, revision log, ops notices
   - Triage & Conjoiner
     - Ranks each problem by objective GRL impact tier across extravagant,
-      moderate, and diminishing return classes and assigns branch lanes
-      across active development, standing storage homeostasis, and parked work.
+      moderate, and diminishing return classes and supports in-place updates
+      to component, tier, pin status, title, solution, and branch lane.
     - Groups shared root-cause symptoms under cluster slugs and conjoined IDs
       so one structural fix closes multiple downstream symptoms.
-      - Inputs: Raw critique title, proposed fix, return tier, branch, parent ID
-      - Outputs: Ranked problem entry, inherited component scope, branch lane
+      - Inputs: Critique fields, update flags, return tier, branch, parent ID
+      - Outputs: Ranked problem entry, inherited component scope, pin lane
   - Active/Solved/Pinned Renderer
-    - Writes foreground active-development problems by component while isolating
-      standing storage-homeostasis sensors and side-parked meta or packaging
-      items into dedicated bottom sections of the active problem map.
-    - Moves solved and halted problems out of the active map into the archive
-      map while rendering pure Strategic problem overviews.
-      - Inputs: Persisted problem records, causal chains, project metadata
+    - Renders three lanes across two maps: unpinned open or in-progress items
+      under Active Focus by component, pinned items under What Next (Pinned)
+      by component, and solved or halted items in the permanent Solved Archive.
+    - Preserves optional standing homeostasis and side-parked branch sections
+      for multi-branch projects and prints the current Ledger Version header in
+      both active and archive maps plus pure Strategic problem overviews.
+      - Inputs: Persisted problem records, revision metadata, project metadata
       - Outputs: Active problem map, solved problem archive, Strategic overview
   - Strategic Noun-Adjacency Gate
     - Checks Strategic prose against the six Strategic nouns, six Strategic

@@ -11,13 +11,15 @@ GRL (Goal -> Reframe -> Loop)
      Strategic vocabulary gate.
 
 2. Reframe (Desire, Reality, Quarantine)
-   - Desire: Every project holds an uncluttered active problem map ordered by
-     return tier, an append-safe solved archive, and a zero-leak Strategic
-     overview.
-   - Reality: Component workers and coordinators mutate shared problem state
-     through one domain-free tracker engine wired into the viewpoint CLI.
-   - Quarantine: Hypothetical or low-delta polish items sit parked in the
-     diminishing tier or pinned board plans so active execution never stalls.
+   - Desire: Every project holds an uncluttered active problem map split into
+     Active Focus and What Next (Pinned), an append-safe solved archive, a
+     monotonic revision history log, and a zero-leak Strategic overview.
+   - Reality: Component workers and coordinators add, update, pin, and solve
+     shared problem state through one domain-free tracker engine wired into
+     the viewpoint CLI.
+   - Quarantine: Hypothetical, deferred, or low-delta polish items sit parked
+     in the diminishing tier or pinned under What Next (Pinned) so active
+     execution never stalls.
 
 3. Loop (Data Loop vs. Machine Loop)
    - Data Loop: Runs Project -> Component -> Cluster -> Problem until open
@@ -31,13 +33,16 @@ Earned Compartment Walls
 ------------------------
 1. Ledger Store
    - Owns atomic JSON persistence for problems, causal chains, project header
-     links, and operational start notices without formatting prose.
+     links, append-only revision history snapshots, and operational start
+     notices without formatting prose.
 2. Triage & Conjoiner
-   - Owns return-tier ordering, parent-component inheritance, and conjoined
+   - Owns return-tier ordering, parent-component inheritance, in-place triage
+     updates (component, tier, pin/unpin, title, solution), and conjoined
      symptom grouping without coupling to any single hobby domain.
 3. Active/Solved/Pinned Renderer
-   - Owns deterministic Markdown generation for active maps, solved archives,
-     and Strategic overviews from Ledger Store records.
+   - Owns deterministic three-lane Markdown generation for Active Focus, What
+     Next (Pinned), Solved Archive, and Strategic overviews from Ledger Store
+     records with visible Ledger Version headers.
 4. Strategic Noun-Adjacency Gate
    - Owns deterministic lexical verification of Strategic text using dynamic
      target discovery from project ledgers rather than hardcoded hobby lists.
@@ -68,3 +73,11 @@ Self-Critiques (Conditions That Break Rules Or The System)
      halted loops burns cycles while real operational faults wait.
    - Fix Rule: Sort problems by return tier first and park diminishing items
      behind the two-pass and zero-delta cutoff rules.
+
+5. Silent Ledger Drift Without Revision History
+   - Critique: Overwriting the JSON ledger in place without an append-only
+     revision log hides when items moved between Active Focus, What Next, and
+     Solved across sessions.
+   - Fix Rule: Increment a monotonic revision number and append a structured
+     snapshot to PROBLEM_HISTORY.jsonl whenever normalized ledger state
+     changes, printing the current Ledger Version in both Markdown maps.

@@ -67,6 +67,36 @@ def project_ledger_paths(
     return proj_dir / "PROBLEMS.json", proj_dir / "PROBLEMS.md", proj_dir / "SOLVED_PROBLEMS.md"
 
 
+def problem_history_path(
+    project: str,
+    workspace_root: pathlib.Path = DEFAULT_WORKSPACE_ROOT,
+) -> pathlib.Path:
+    proj_dir = resolve_project_dir(project, workspace_root)
+    return proj_dir / "PROBLEM_HISTORY.jsonl"
+
+
+def _normalize_ledger_state(items: list[dict[str, Any]]) -> str:
+    ordered = sorted(items, key=lambda x: str(x.get("id", "")))
+    return json.dumps(ordered, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+
+
+def _load_history(history_path: pathlib.Path) -> list[dict[str, Any]]:
+    if not history_path.exists():
+        return []
+    rows: list[dict[str, Any]] = []
+    for raw in history_path.read_text(encoding="utf-8").splitlines():
+        s = raw.strip()
+        if not s:
+            continue
+        try:
+            obj = json.loads(s)
+            if isinstance(obj, dict):
+                rows.append(obj)
+        except Exception:
+            pass
+    return rows
+
+
 def ops_inbox_path(project: str, workspace_root: pathlib.Path = DEFAULT_WORKSPACE_ROOT) -> pathlib.Path:
     proj_dir = resolve_project_dir(project, workspace_root)
     p = proj_dir / "runtime" / "reports" / "ops_inbox.jsonl"
@@ -160,14 +190,27 @@ def _render_problem_bullet(
         line = f"{indent}- **`{it['id']}`** [`{status}` · `{tier}`]: {it['title']} — {outcome}".rstrip(" —")
     elif sol:
         if pinned_ref:
-            st_tag = f"pinned -> {pinned_ref} · fix-ready"
+            st_tag = (
+                f"pinned -> {pinned_ref} · in-progress · fix-ready"
+                if status == "in_progress"
+                else f"pinned -> {pinned_ref} · fix-ready"
+            )
         elif status == "in_progress":
             st_tag = "in-progress · fix-ready"
         else:
             st_tag = "fix-ready"
         line = f"{indent}- **`{it['id']}`** [`{tier}` · `{st_tag}`]: {it['title']}{conj} — Fix: {sol}"
     else:
-        st_tag = "in-progress · needs-solution" if status == "in_progress" else "needs-solution"
+        if pinned_ref:
+            st_tag = (
+                f"pinned -> {pinned_ref} · in-progress · needs-solution"
+                if status == "in_progress"
+                else f"pinned -> {pinned_ref} · needs-solution"
+            )
+        elif status == "in_progress":
+            st_tag = "in-progress · needs-solution"
+        else:
+            st_tag = "needs-solution"
         line = f"{indent}- **`{it['id']}`** [`{tier}` · `{st_tag}`]: {it['title']}{conj} — Solution: None yet (open design problem)"
     if not line.endswith("."):
         line += "."
@@ -224,22 +267,87 @@ def save_problems(
     workspace_root: pathlib.Path = DEFAULT_WORKSPACE_ROOT,
 ) -> tuple[pathlib.Path, pathlib.Path]:
     j_path, md_path, solved_md_path = project_ledger_paths(project, workspace_root)
+    history_path = problem_history_path(project, workspace_root)
     proj_dir = resolve_project_dir(project, workspace_root)
     meta = load_project_meta(project, workspace_root)
     comp_order = meta.get("component_order") if isinstance(meta.get("component_order"), list) else DEFAULT_COMPONENT_ORDER
 
-    j_path.write_text(json.dumps(items, indent=2) + "\n", encoding="utf-8")
+    prev_norm: str | None = None
+    if j_path.exists():
+        try:
+            prev_raw = json.loads(j_path.read_text(encoding="utf-8"))
+            if isinstance(prev_raw, list):
+                prev_norm = _normalize_ledger_state(prev_raw)
+        except Exception:
+            prev_norm = None
+    new_norm = _normalize_ledger_state(items)
 
     open_items = [x for x in items if x.get("status") in ("open", "in_progress")]
     closed_items = [x for x in items if x.get("status") not in ("open", "in_progress")]
     active_dev_items = [x for x in open_items if (x.get("branch") or "active_dev") == "active_dev"]
+    active_focus_items = [x for x in active_dev_items if not (x.get("pinned_plan") or "").strip()]
+    what_next_items = [x for x in active_dev_items if (x.get("pinned_plan") or "").strip()]
     storage_hom_items = [x for x in open_items if x.get("branch") == "storage_homeostasis"]
     parked_side_items = [x for x in open_items if x.get("branch") == "parked_side"]
+
+    open_ids = sorted(x["id"] for x in open_items if not (x.get("pinned_plan") or "").strip())
+    pinned_ids = sorted(x["id"] for x in open_items if (x.get("pinned_plan") or "").strip())
+    solved_ids = sorted(x["id"] for x in closed_items)
+    active_focus_count = len(open_ids)
+    what_next_count = len(pinned_ids)
+    solved_count = len(solved_ids)
+
+    history = _load_history(history_path)
+    state_changed = False
+    if not history:
+        state_changed = True
+    else:
+        last_entry = history[-1]
+        if prev_norm != new_norm:
+            state_changed = True
+        elif (
+            last_entry.get("active_focus_count"),
+            last_entry.get("what_next_count"),
+            last_entry.get("solved_count"),
+            last_entry.get("open_ids"),
+            last_entry.get("pinned_ids"),
+            last_entry.get("solved_ids"),
+        ) != (
+            active_focus_count,
+            what_next_count,
+            solved_count,
+            open_ids,
+            pinned_ids,
+            solved_ids,
+        ):
+            state_changed = True
+
+    if state_changed:
+        last_rev = max((int(r.get("revision", 0)) for r in history), default=0)
+        revision = last_rev + 1
+        updated_at = now_iso()
+        hist_rec = {
+            "revision": revision,
+            "updated_at": updated_at,
+            "project": project,
+            "active_focus_count": active_focus_count,
+            "what_next_count": what_next_count,
+            "solved_count": solved_count,
+            "open_ids": open_ids,
+            "pinned_ids": pinned_ids,
+            "solved_ids": solved_ids,
+        }
+        with history_path.open("a", encoding="utf-8") as hfh:
+            hfh.write(json.dumps(hist_rec) + "\n")
+    else:
+        revision = int(history[-1].get("revision", 1))
+        updated_at = str(history[-1].get("updated_at") or now_iso())
+
+    j_path.write_text(json.dumps(items, indent=2) + "\n", encoding="utf-8")
 
     extrav_n = sum(1 for x in open_items if x.get("return_tier") == "extravagant")
     mod_n = sum(1 for x in open_items if x.get("return_tier") == "moderate")
     dim_n = sum(1 for x in open_items if x.get("return_tier") == "diminishing")
-    pinned_n = sum(1 for x in open_items if (x.get("pinned_plan") or "").strip())
     no_sol_n = sum(1 for x in open_items if not (x.get("solution") or "").strip())
     ready_n = len(open_items) - no_sol_n
 
@@ -266,6 +374,9 @@ def save_problems(
         except Exception:
             pass
 
+    ledger_version_line = (
+        f"- **Ledger Version**: `v{revision}` (`{updated_at}`, history tracked in `PROBLEM_HISTORY.jsonl`)."
+    )
     branch_summary = ""
     if storage_hom_items or parked_side_items:
         branch_summary = (
@@ -273,23 +384,37 @@ def save_problems(
             f"`{len(storage_hom_items)}` `storage_homeostasis`, "
             f"`{len(parked_side_items)}` `parked_side`"
         )
-    pinned_note = f", `{pinned_n}` `pinned` on `BOARD.md`" if pinned_n else ""
-    open_comps, open_roots, open_children = _build_component_sections(active_dev_items, comp_order)
+    open_comps, open_roots, open_children = _build_component_sections(active_focus_items, comp_order)
     lines = [
         f"# Open Problem & Critique Map (`{project}`)",
         "",
-        f"- **Open Triage Summary**: `{extrav_n}` `extravagant`, `{mod_n}` `moderate`, `{dim_n}` `diminishing` (`{ready_n}` `fix-ready`, `{no_sol_n}` `needs-solution`{branch_summary}{pinned_note}; `{len(closed_items)}` archived in `SOLVED_PROBLEMS.md`).",
+        ledger_version_line,
+        f"- **Open Triage Summary**: `{extrav_n}` `extravagant`, `{mod_n}` `moderate`, `{dim_n}` `diminishing` (`{ready_n}` `fix-ready`, `{no_sol_n}` `needs-solution`, `{active_focus_count}` `active_focus`, `{what_next_count}` `what_next`{branch_summary}; `{len(closed_items)}` archived in `SOLVED_PROBLEMS.md`).",
         *header_bullets,
         "",
         *chain_lines,
+        "## Active Focus",
+        "",
     ]
     if not open_comps:
-        lines.extend(["## Homeostasis", "", "- Zero open foreground problems.", ""])
+        if what_next_items or storage_hom_items or parked_side_items:
+            lines.extend(["- Zero unpinned active-focus problems; remaining open items are pinned or backgrounded below.", ""])
+        else:
+            lines.extend(["- Zero open foreground problems.", ""])
     else:
         for comp in open_comps:
             lines.extend([f"## {comp}", ""])
             for root_it in open_roots[comp]:
                 lines.extend(_render_problem_bullet(root_it, open_children, depth=0))
+            lines.append("")
+
+    if what_next_items:
+        wn_comps, wn_roots, wn_children = _build_component_sections(what_next_items, comp_order)
+        lines.extend(["## What Next (Pinned)", ""])
+        for comp in wn_comps:
+            lines.extend([f"## What Next: {comp}", ""])
+            for root_it in wn_roots[comp]:
+                lines.extend(_render_problem_bullet(root_it, wn_children, depth=0))
             lines.append("")
 
     if storage_hom_items:
@@ -328,6 +453,7 @@ def save_problems(
     slines = [
         f"# Solved & Halted Problem Archive (`{project}`)",
         "",
+        ledger_version_line,
         f"- **Archived Count**: `{len(closed_items)}` resolved or halted items moved out of `PROBLEMS.md`.",
         "",
     ]
@@ -520,6 +646,19 @@ def register_problem_parser(sub: Any, default_project: str = "") -> Any:
     pst.add_argument("problem_id")
     pst.add_argument("--project", default=default_project, required=not bool(default_project))
     pst.add_argument("--note", default="")
+
+    pu = psub.add_parser("update", help="Update a problem's component, tier, pin plan, title, or solution")
+    pu.add_argument("problem_id")
+    pu.add_argument("--project", default=default_project, required=not bool(default_project))
+    pu.add_argument("--component", default=None, help="Updated component header")
+    pu.add_argument("--tier", choices=VALID_TIERS, default=None, help="Updated return tier")
+    pin_grp = pu.add_mutually_exclusive_group()
+    pin_grp.add_argument("--pin", default=None, metavar="PLAN_ID", help="Pin under What Next (Pinned) with plan ID")
+    pin_grp.add_argument("--unpin", action="store_true", help="Remove pinned_plan and return item to Active Focus")
+    pu.add_argument("--title", default=None, help="Updated problem title")
+    pu.add_argument("--solution", default=None, help="Updated proposed solution")
+    pu.add_argument("--branch", choices=VALID_BRANCHES, default=None, help="Optional branch lane override")
+    pu.add_argument("--conjoins", default=None, help="Optional comma-separated conjoined tags or problem IDs")
     return p_prob
 
 
@@ -614,6 +753,61 @@ def handle_problem_cmd(args: argparse.Namespace, workspace_root: pathlib.Path = 
                 with inbox.open("a", encoding="utf-8") as fh:
                     fh.write(json.dumps(rec) + "\n")
                 print(json.dumps({"started": x, "ops_notice": rec, "ledger_md": str(mp)}, indent=2))
+                return 0
+        print(f"Problem {args.problem_id!r} not found.", file=sys.stderr)
+        return 1
+
+    if args.pcmd == "update":
+        for x in items:
+            if x["id"].upper() == args.problem_id.upper():
+                changed = False
+                if args.component is not None:
+                    comp_val = args.component.strip()
+                    if comp_val and x.get("component") != comp_val:
+                        x["component"] = comp_val
+                        changed = True
+                if args.tier is not None and x.get("return_tier") != args.tier:
+                    x["return_tier"] = args.tier
+                    changed = True
+                if args.pin is not None:
+                    pin_val = args.pin.strip()
+                    if pin_val:
+                        if x.get("pinned_plan") != pin_val:
+                            x["pinned_plan"] = pin_val
+                            changed = True
+                    elif "pinned_plan" in x:
+                        x.pop("pinned_plan", None)
+                        changed = True
+                if args.unpin and "pinned_plan" in x:
+                    x.pop("pinned_plan", None)
+                    changed = True
+                if args.title is not None:
+                    title_val = args.title.strip().rstrip(".")
+                    if x.get("title") != title_val:
+                        x["title"] = title_val
+                        changed = True
+                if args.solution is not None:
+                    sol_val = args.solution.strip().rstrip(".")
+                    if x.get("solution") != sol_val:
+                        x["solution"] = sol_val
+                        changed = True
+                if getattr(args, "branch", None) is not None:
+                    if args.branch == "active_dev":
+                        if "branch" in x:
+                            x.pop("branch", None)
+                            changed = True
+                    elif x.get("branch") != args.branch:
+                        x["branch"] = args.branch
+                        changed = True
+                if getattr(args, "conjoins", None) is not None:
+                    conj_val = [c.strip() for c in args.conjoins.split(",") if c.strip()]
+                    if x.get("conjoins") != conj_val:
+                        x["conjoins"] = conj_val
+                        changed = True
+                if changed:
+                    x["updated_at"] = now_iso()
+                jp, mp = save_problems(args.project, items, workspace_root)
+                print(json.dumps({"updated": x, "changed": changed, "ledger_json": str(jp), "ledger_md": str(mp)}, indent=2))
                 return 0
         print(f"Problem {args.problem_id!r} not found.", file=sys.stderr)
         return 1
