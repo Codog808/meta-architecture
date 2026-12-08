@@ -79,6 +79,8 @@ The **Coordinator** holds `open` (default) and switches into `project:strategic`
 
 ## 5. Active-Only Problem Map (`PROBLEMS.md`), Archive (`SOLVED_PROBLEMS.md`) & Diminishing Returns
 
+- **Canonical Product (`Meta-Architecture > Problem Tracker`)**: The Problem Tracker is a canonical Product of `meta-architecture` (`products/problem_tracker/`), implementing the domain-free `PROBLEMS.json` ledger, return-tier conjoiner, active/solved/pinned Markdown renderer, and `pov check-strategic` noun-adjacency gate invoked by `pov problem` and `pov check-strategic`.
+
 ### Active vs. Archived Separation
 - **`PROBLEMS.md` *(Open Only)***: Renders strictly `open` and `in_progress` problems grouped under component headers (`## Homeostasis`, `## Persistence`, `## Subject Engine`, `## Intelligence Engine`, `## Collection Engine`) with nested sub-lists under parent bullets and causal problem chains at the top.
 - **`SOLVED_PROBLEMS.md` *(Resolved & Halted Archive)***: Solved or halted items move immediately out of `PROBLEMS.md` into `SOLVED_PROBLEMS.md` so the active map stays uncluttered without losing historical provenance.

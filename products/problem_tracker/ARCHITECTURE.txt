@@ -1,0 +1,43 @@
+Meta-Architecture > Problem Tracker Architecture
+================================================
+
+- Purpose
+  - Track active, pinned, and solved problems across system components while
+    enforcing return-tier triage and Strategic vocabulary boundaries.
+  - Keep active work focused on open blockers while preserving historical
+    resolutions and deferred plans without Domain bleed.
+
+- Pipelines
+  - Critique -> Triage_And_Conjoiner -> Ledger_Store -> Active_And_Solved_Maps
+  - Ledger_Store -> Strategic_Renderer -> Noun_Adjacency_Gate -> Overview_Doc
+  - Worker_Claim -> Ledger_Store -> Ops_Inbox_Notice -> Coordinator_Sync
+
+- Compartments
+  - Ledger Store
+    - Holds structured problem records, causal chains, and header cross-links
+      as single-source JSON state per target project.
+    - Separates open, in-progress, solved, and halted status transitions with
+      UTC timestamps and parent-child lineage.
+      - Inputs: Project identifier, problem mutations, causal chain records
+      - Outputs: Validated problem list, persisted JSON ledgers, ops notices
+  - Triage & Conjoiner
+    - Ranks each problem by objective GRL impact tier across extravagant,
+      moderate, and diminishing return classes.
+    - Groups shared root-cause symptoms under cluster slugs and conjoined IDs
+      so one structural fix closes multiple downstream symptoms.
+      - Inputs: Raw critique title, proposed fix, return tier, parent ID
+      - Outputs: Ranked problem entry, inherited component scope, cluster links
+  - Active/Solved/Pinned Renderer
+    - Writes active open and in-progress problems with causal chains and pinned
+      plan references into the active problem map.
+    - Moves solved and halted problems out of the active map into the archive
+      map while rendering pure Strategic problem overviews.
+      - Inputs: Persisted problem records, causal chains, project metadata
+      - Outputs: Active problem map, solved problem archive, Strategic overview
+  - Strategic Noun-Adjacency Gate
+    - Checks Strategic prose against the six Strategic nouns, six Strategic
+      verbs, numeric measurements, and dynamically discovered project targets.
+    - Flags or strips unauthorized technical nouns, filenames, and adjectives
+      within token windows around Strategic anchors and verifies Critique close.
+      - Inputs: Candidate Strategic text, dynamic project targets, prune flag
+      - Outputs: Pass or fail verdict, token-window violation list, pruned text

@@ -1,0 +1,70 @@
+Meta-Architecture > Problem Tracker Design
+==========================================
+Companion to ARCHITECTURE.txt: records GRL, walls, and self-critiques.
+
+
+GRL (Goal -> Reframe -> Loop)
+-----------------------------
+1. Goal
+   - Keep every project focused on high-return blockers by separating open
+     problems, pinned deferred plans, and solved archives behind a verified
+     Strategic vocabulary gate.
+
+2. Reframe (Desire, Reality, Quarantine)
+   - Desire: Every project holds an uncluttered active problem map ordered by
+     return tier, an append-safe solved archive, and a zero-leak Strategic
+     overview.
+   - Reality: Component workers and coordinators mutate shared problem state
+     through one domain-free tracker engine wired into the viewpoint CLI.
+   - Quarantine: Hypothetical or low-delta polish items sit parked in the
+     diminishing tier or pinned board plans so active execution never stalls.
+
+3. Loop (Data Loop vs. Machine Loop)
+   - Data Loop: Runs Project -> Component -> Cluster -> Problem until open
+     extravagant blockers reach zero.
+   - Machine Loop: Runs Problem Tracker -> Compartment -> Action across Ledger
+     Store, Triage & Conjoiner, Active/Solved/Pinned Renderer, and Strategic
+     Noun-Adjacency Gate.
+
+
+Earned Compartment Walls
+------------------------
+1. Ledger Store
+   - Owns atomic JSON persistence for problems, causal chains, project header
+     links, and operational start notices without formatting prose.
+2. Triage & Conjoiner
+   - Owns return-tier ordering, parent-component inheritance, and conjoined
+     symptom grouping without coupling to any single hobby domain.
+3. Active/Solved/Pinned Renderer
+   - Owns deterministic Markdown generation for active maps, solved archives,
+     and Strategic overviews from Ledger Store records.
+4. Strategic Noun-Adjacency Gate
+   - Owns deterministic lexical verification of Strategic text using dynamic
+     target discovery from project ledgers rather than hardcoded hobby lists.
+
+
+Self-Critiques (Conditions That Break Rules Or The System)
+----------------------------------------------------------
+1. Manual Markdown Edits Desynchronizing From JSON State
+   - Critique: Hand-editing generated Markdown headers or cross-links in the
+     active problem map loses those links on the next problem add or solve run.
+   - Fix Rule: Store project cross-links and causal chains in companion JSON
+     metadata read by the renderer on every save pass.
+
+2. Hardcoded Domain Targets Breaking Reuse Across Projects
+   - Critique: Embedding one project's hobby nouns inside the Strategic gate
+     breaks domain-free reuse when a second unrelated system adopts the tracker.
+   - Fix Rule: Discover allowed proper-noun target names dynamically from active
+     project ledgers and explicit CLI target arguments.
+
+3. Deep Sub-Bullet Nesting Hiding Extravagant Blockers
+   - Critique: Nesting an extravagant blocker beneath a lower-tier parent can
+     hide urgent work below cosmetic items during triage scans.
+   - Fix Rule: Print open tier totals at the top of every active map and promote
+     orphaned children to component roots when parents close.
+
+4. Unbounded Polish Loops Draining Engineering Capacity
+   - Critique: Treating zero-delta aesthetic tweaks with the same priority as
+     halted loops burns cycles while real operational faults wait.
+   - Fix Rule: Sort problems by return tier first and park diminishing items
+     behind the two-pass and zero-delta cutoff rules.
